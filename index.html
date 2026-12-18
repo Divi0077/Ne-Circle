@@ -58,7 +58,7 @@ details.assume summary{cursor:pointer;font-weight:700}
 .phone{color-scheme:light;width:380px;max-width:100%;height:790px;border:10px solid #1f2a1f;border-radius:48px;background:#fbfaf2;position:relative;overflow:hidden;box-shadow:0 18px 40px -18px rgba(30,50,20,.45);
   --ink:#1f2a1f;--mut:#566453;--line:#e3e6d8;--g:#cdebc1;--g2:#b4e0a2;--gd:#1f4d29;--y:#fff1ad;--y2:#ffe27a;--yd:#6b5506;color:var(--ink)}
 @media(max-width:440px){.phone{height:740px;border-width:8px;border-radius:38px}}
-.scr{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:22px 18px 96px;scrollbar-width:none}
+.scr{position:absolute;top:0;right:0;bottom:0;left:0;overflow-y:auto;overflow-x:hidden;padding:22px 18px 96px;scrollbar-width:none}
 .scr::-webkit-scrollbar{display:none}
 .scr.top{padding-bottom:28px}
 .ph h1{font-size:26px;line-height:1.1;margin:6px 0 4px;font-weight:800}
@@ -123,7 +123,7 @@ details.assume summary{cursor:pointer;font-weight:700}
 .compose form{display:flex;gap:8px}
 .toast{position:absolute;left:16px;right:16px;bottom:92px;background:#1f2a1f;color:#fff;padding:12px 14px;border-radius:14px;font-size:14px;z-index:10;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
 .toast.on{opacity:1;transform:none}
-.sheet-bg{position:absolute;inset:0;background:rgba(20,30,15,.45);z-index:8;display:flex;align-items:flex-end}
+.sheet-bg{position:absolute;top:0;right:0;bottom:0;left:0;background:rgba(20,30,15,.45);z-index:8;display:flex;align-items:flex-end}
 .sheet{background:#fbfaf2;width:100%;border-radius:22px 22px 0 0;padding:18px 18px 22px;max-height:85%;overflow:auto}
 .empty{text-align:center;padding:30px 10px;color:var(--mut)}
 .badge{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--y);color:var(--yd)}
@@ -189,10 +189,27 @@ body.app .phone{margin:16px auto}
 .phone .tabs{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
 .phone .compose,.phone .cta{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
 .phone .fab{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+@supports not (color:light-dark(#fff,#000)){:root{--bg:#fffbe6;--ink:#1f2a1f;--mut:#566453;--band:#d4eec8;--panel:#fff;--line:#e4e6d6;--y:#ffeb99;--g:#bfe5b0;--gd:#22512c}}
+.fallback{font:16px/1.5 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;color:#1f2a1f;padding:28px 22px;max-width:520px;margin:0 auto}
+.fallback h1{font-size:30px;line-height:1.1;margin:10px 0 6px}
+.fallback .fb-card{background:#fff;border:1px solid #e3e6d8;border-radius:16px;padding:14px 16px;margin-top:14px}
+.fallback a.fb-btn{display:block;text-align:center;background:#b4e0a2;color:#163a1e;font-weight:800;text-decoration:none;border-radius:14px;padding:14px;margin-top:10px}
+.fallback a.fb-btn.alt{background:#fff1ad;color:#3b2f02}
 </style>
 </head>
 <body class="app">
-<div class="phone ph" id="phone"></div>
+<div class="phone ph" id="phone"><div class="fallback">
+<span style="display:inline-block;background:#fff1ad;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:700">Now in Delhi</span>
+<h1>NE Circle</h1>
+<p style="margin:0;font-weight:700">Your North-East circle in the city.</p>
+<div class="fb-card"><b>Your phone opened a preview that can't run the app.</b>
+<p style="margin:6px 0 0">This happens on iPhones, and on some Android phones, when you tap the file in WhatsApp. Open it one of these ways instead:</p></div>
+<div class="fb-card"><b>Easiest: open the online version</b>
+<a class="fb-btn" href="https://divi0077.github.io/Ne-Circle/">Open NE Circle</a>
+<a class="fb-btn alt" href="https://claude.ai/artifact/YKF2kh8jk7PshRumZCDMyM">Backup link</a></div>
+<div class="fb-card"><b>Android:</b> download the file, tap it, and choose <b>Open with Chrome</b>.<br><br><b>Computer:</b> double-click the file to open it in your browser.</div>
+<p style="font-size:13px;color:#566453;margin-top:14px">A clickable prototype with sample data. Nothing you enter is saved.</p>
+</div></div>
 <div id="logic" hidden></div><nav id="flow" hidden></nav>
 <script>
 {
@@ -630,7 +647,7 @@ R.one=()=>{const q=oneQueue();const cur=q[0];const pr=pendingReqs();
   if(!cur)return `<div class="scr">${hdr("One on One")}${reqBanner}<div class="empty">That's everyone for now. New people join every day, so check back tomorrow.</div><button class="btn o" data-a="resetPass">Show people I passed</button></div>${tabs()}`;
   const p=cur.p;
   return `<div class="scr">${hdr("One on One")}<p class="sub" style="margin-top:-6px">Friends first. See where it goes.</p>${reqBanner}${hint}
-  <div class="card"><div style="height:220px;border-radius:14px;background:${COLORS[p.col]};display:grid;place-items:center;position:relative;overflow:hidden"><div style="position:absolute;inset:0">${art("user",220)}</div><span style="position:relative;font-size:46px;font-weight:800;color:#1f4d29">${ini(p.name)}</span><button class="ib" style="position:absolute;top:8px;right:8px;background:#fff" data-a="sheet" data-v="person" data-p="${p.id}" aria-label="Report or block ${esc(p.name)}">${ICON.more}</button></div>
+  <div class="card"><div style="height:220px;border-radius:14px;background:${COLORS[p.col]};display:grid;place-items:center;position:relative;overflow:hidden"><div style="position:absolute;top:0;right:0;bottom:0;left:0">${art("user",220)}</div><span style="position:relative;font-size:46px;font-weight:800;color:#1f4d29">${ini(p.name)}</span><button class="ib" style="position:absolute;top:8px;right:8px;background:#fff" data-a="sheet" data-v="person" data-p="${p.id}" aria-label="Report or block ${esc(p.name)}">${ICON.more}</button></div>
   <div class="why" style="margin-top:10px;font-size:13.5px">${esc(cur.reason)}</div>
   <h2 style="margin-top:4px">${esc(p.name)}, ${p.age} ${vbadge(p)}</h2><div class="small">From ${esc(p.from)} · lives in ${esc(S.city)} · speaks ${esc(p.langs.join(", "))}</div>
   <div class="chips" style="margin:8px 0">${p.ints.map(i=>`<span class="chip static ${S.ints.includes(i)?"on":""}">${esc(i)}</span>`).join("")}</div>
