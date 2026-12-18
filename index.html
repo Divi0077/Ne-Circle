@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbfaf2">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NE Circle">
+<title>NE Circle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#fffbe6,#12180f);--ink:light-dark(#1f2a1f,#eef4e8);--mut:light-dark(#566453,#b5c3ad);
+  --band:light-dark(#d4eec8,#1c2a18);--panel:light-dark(#ffffff,#1a2217);--line:light-dark(#e4e6d6,#2c3828);
+  --y:light-dark(#ffeb99,#5a4d12);--g:light-dark(#bfe5b0,#2f5a2a);--gd:light-dark(#22512c,#b6e3a6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit}
+.band{background:var(--band);padding:22px max(4vw,16px) 18px}
+.band h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.05;font-weight:800}
+.band p{margin:6px 0 0;color:var(--mut);max-width:70ch}
+.loop{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;font-size:14px}
+.loop b{background:var(--panel);border:1px solid var(--line);padding:4px 10px;border-radius:99px;font-weight:600}
+.loop span{color:var(--mut)}
+.flow{padding:14px max(4vw,16px) 4px;display:grid;gap:8px}
+.flow .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.flow .lab{font-size:13px;font-weight:700;color:var(--mut);width:92px}
+.flow button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:6px 11px;font-size:13px;cursor:pointer;min-height:34px}
+.flow button.on{background:var(--y);border-color:#d9bd45;font-weight:700}
+.flow button .n{color:var(--mut);margin-right:4px}
+main{display:grid;grid-template-columns:400px minmax(0,1fr);gap:28px;padding:16px max(4vw,16px) 48px;max-width:1240px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{position:sticky;top:12px;display:flex;justify-content:center}
+@media(max-width:900px){.stage{position:static}}
+.logic{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px clamp(16px,3vw,30px)}
+.logic .sid{display:inline-block;background:var(--y);color:#3d3305;border-radius:8px;padding:2px 9px;font-weight:800;font-size:14px}
+:root[data-theme=dark] .logic .sid{color:#fff6c8}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .logic .sid{color:#fff6c8}}
+.logic h2{margin:8px 0 6px;font-size:clamp(26px,3vw,34px);line-height:1.1}
+.logic h3{margin:20px 0 6px;font-size:17px}
+.logic p{margin:0 0 8px;max-width:72ch}
+.logic ul{margin:0;padding-left:20px;max-width:72ch}
+.logic li{margin-bottom:6px}
+.logic .metric{background:var(--band);border-radius:12px;padding:10px 14px;margin-top:16px}
+.logic .flag{border:1px dashed #c9a92a;border-radius:12px;padding:10px 14px;margin-top:14px;font-size:15px}
+.logic .nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.logic .nav button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 14px;cursor:pointer;min-height:44px;font-weight:600}
+details.assume{margin-top:26px;border-top:1px solid var(--line);padding-top:14px}
+details.assume summary{cursor:pointer;font-weight:700}
+.note{font-size:13px;color:var(--mut);margin-top:10px;text-align:center}
+
+/* ---------- phone: the app itself is always light ---------- */
+.phone{color-scheme:light;width:380px;max-width:100%;height:790px;border:10px solid #1f2a1f;border-radius:48px;background:#fbfaf2;position:relative;overflow:hidden;box-shadow:0 18px 40px -18px rgba(30,50,20,.45);
+  --ink:#1f2a1f;--mut:#566453;--line:#e3e6d8;--g:#cdebc1;--g2:#b4e0a2;--gd:#1f4d29;--y:#fff1ad;--y2:#ffe27a;--yd:#6b5506;color:var(--ink)}
+@media(max-width:440px){.phone{height:740px;border-width:8px;border-radius:38px}}
+.scr{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:22px 18px 96px;scrollbar-width:none}
+.scr::-webkit-scrollbar{display:none}
+.scr.top{padding-bottom:28px}
+.ph h1{font-size:26px;line-height:1.1;margin:6px 0 4px;font-weight:800}
+.ph h2{font-size:21px;line-height:1.15;margin:4px 0 6px;font-weight:800}
+.ph .sub{color:var(--mut);font-size:14px;margin:0 0 14px}
+.ph label.f{display:block;font-size:12px;font-weight:700;color:var(--mut);margin:12px 0 5px}
+.ph input,.ph select,.ph textarea{width:100%;font-size:16px;padding:11px 12px;border:1.5px solid #d6dacb;border-radius:12px;background:#fff;color:var(--ink)}
+.ph textarea{min-height:110px;resize:none}
+.ph input:focus,.ph select:focus,.ph textarea:focus,.ph button:focus-visible{outline:3px solid var(--y2);outline-offset:1px}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:48px;border:0;border-radius:14px;background:var(--g2);color:#163a1e;font-weight:800;font-size:15px;cursor:pointer;margin-top:16px}
+.btn:active{transform:scale(.99)}
+.btn.y{background:var(--y2);color:#3b2f02}
+.btn.o{background:#fff;border:1.5px solid #cfd5c3;color:var(--ink)}
+.btn.sm{width:auto;min-height:40px;padding:0 14px;font-size:14px;margin:0;border-radius:12px}
+.btn[disabled]{opacity:.5;cursor:default}
+.link{background:none;border:0;color:var(--gd);font-weight:700;cursor:pointer;padding:10px;text-decoration:underline;font-size:14px}
+.top-row{display:flex;align-items:center;gap:8px;min-height:44px}
+.back{width:44px;height:44px;border:0;background:none;border-radius:12px;cursor:pointer;display:grid;place-items:center;color:var(--ink);margin-left:-10px}
+.steps{font-size:12px;color:var(--mut)}
+.prog{display:flex;gap:5px;margin:4px 0 14px}.prog i{flex:1;height:4px;border-radius:4px;background:#e2e5d6}.prog i.on{background:var(--gd)}
+.q{font-size:11px;font-weight:800;color:var(--mut);letter-spacing:.02em}
+.opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:14px;border:1.5px solid var(--line);background:#fff;border-radius:14px;margin-top:9px;cursor:pointer;font-size:15px;color:var(--ink)}
+.opt .dot{width:18px;height:18px;border-radius:50%;border:2px solid #9aa58f;flex:none}
+.opt.on{border-color:var(--gd);background:var(--g)}.opt.on .dot{border:5px solid var(--gd)}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1.5px solid #cfd5c3;background:#fff;color:var(--ink);border-radius:99px;padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer;min-height:36px}
+.chip.on{background:var(--y2);border-color:#d7b62e;color:#3b2f02}
+.chip.static{cursor:default;min-height:0;padding:4px 10px;font-size:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:12px}
+.row{display:flex;gap:10px;align-items:center}
+.grow{flex:1}
+.av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#1f2a1f;flex:none;font-size:16px}
+.small{font-size:13px;color:var(--mut)}
+.why{font-size:12.5px;color:var(--gd);font-weight:700;margin-top:2px}
+.tag{font-size:11.5px;font-weight:800;color:var(--gd)}
+.tag.y{color:var(--yd)}
+.hdr{display:flex;align-items:center;justify-content:space-between;margin:4px 0 10px}
+.hdr h1{margin:0}
+.icons{display:flex;gap:6px}
+.ib{width:40px;height:40px;border-radius:50%;border:0;background:#eef0e4;display:grid;place-items:center;cursor:pointer;color:var(--ink);position:relative}
+.ib .bd{position:absolute;top:6px;right:7px;width:8px;height:8px;border-radius:50%;background:#e0452b}
+.tabs{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px 12px;z-index:5}
+.tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:700;color:#6b7767;cursor:pointer;padding:4px 0;min-height:48px;position:relative}
+.tabs button .ic{width:40px;height:28px;border-radius:10px;display:grid;place-items:center}
+.tabs button.on{color:var(--gd)}.tabs button.on .ic{background:var(--g2)}
+.tabs .bd{position:absolute;top:3px;right:calc(50% - 18px);width:8px;height:8px;border-radius:50%;background:#e0452b}
+.fab{position:absolute;right:16px;bottom:84px;z-index:4;border:0;background:var(--y2);color:#3b2f02;font-weight:800;border-radius:99px;padding:12px 18px;min-height:48px;box-shadow:0 6px 16px -6px rgba(60,50,0,.5);cursor:pointer;font-size:14px}
+.seg{display:flex;gap:6px;margin-bottom:12px}
+.search{display:flex;align-items:center;gap:8px;border:1.5px solid #d6dacb;border-radius:12px;background:#fff;padding:0 12px;margin-bottom:10px}
+.search input{border:0;padding:11px 0;outline:none}
+.search:focus-within{outline:3px solid var(--y2)}
+.art{width:100%;border-radius:14px;display:block;background:var(--g)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.prod{background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px;text-align:left;cursor:pointer;color:var(--ink)}
+.prod b{display:block;font-size:13.5px;margin-top:6px;line-height:1.25}
+.prod .pr{font-weight:800;font-size:14px}
+.stack{display:flex;margin:6px 0}.stack .av{width:34px;height:34px;font-size:12px;border:2px solid #fff;margin-left:-8px}.stack .av:first-child{margin-left:0}
+.bub{max-width:80%;padding:10px 13px;border-radius:16px;margin-top:8px;font-size:14.5px;line-height:1.4}
+.bub.them{background:#fff;border:1px solid var(--line);border-bottom-left-radius:5px}
+.bub.me{background:var(--g2);margin-left:auto;border-bottom-right-radius:5px;color:#13311a}
+.compose{position:absolute;left:0;right:0;bottom:0;background:#fbfaf2;padding:10px 14px 14px;border-top:1px solid var(--line);z-index:3}
+.compose form{display:flex;gap:8px}
+.toast{position:absolute;left:16px;right:16px;bottom:92px;background:#1f2a1f;color:#fff;padding:12px 14px;border-radius:14px;font-size:14px;z-index:10;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.sheet-bg{position:absolute;inset:0;background:rgba(20,30,15,.45);z-index:8;display:flex;align-items:flex-end}
+.sheet{background:#fbfaf2;width:100%;border-radius:22px 22px 0 0;padding:18px 18px 22px;max-height:85%;overflow:auto}
+.empty{text-align:center;padding:30px 10px;color:var(--mut)}
+.badge{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--y);color:var(--yd)}
+.badge.g{background:var(--g);color:var(--gd)}
+.otp{letter-spacing:.5em;text-align:center;font-size:22px!important;font-weight:800}
+.comm{display:flex;gap:12px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
+.comm div{text-align:center;font-size:11px;font-weight:700;width:62px;flex:none}
+.comm .av{width:56px;height:56px;margin:0 auto 4px;font-size:13px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.pl{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.pl li{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.35}
+.pi{width:38px;height:38px;border-radius:12px;background:var(--g);display:grid;place-items:center;flex:none;color:var(--gd)}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-top:12px;color:var(--ink);line-height:1.4}
+.chk input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:#2f6b3a}
+.err{color:#b3261e;margin:6px 0 0;min-height:0}
+.timer{height:10px;border-radius:99px;background:#eef0e4;margin-top:12px;overflow:hidden}
+.timer i{display:block;height:100%;background:#e0452b;transition:width 1s linear}
+.card.recording{border-color:#e0452b}
+.fit{display:grid;grid-template-columns:92px minmax(0,1fr) 40px;gap:8px;align-items:center;margin-top:9px;font-size:13.5px;font-weight:600}
+.fb{height:12px;border-radius:99px;background:#eef0e4;overflow:hidden}.fb i{display:block;height:100%;background:var(--g2)}
+.fit b{text-align:right}
+.badge.o{background:#eef0e4;color:#566453}
+.legend{margin:8px 0 0}
+.sys{background:var(--y)!important;color:#4b3d05!important;border-color:#e8cf6a!important}
+.logic .safe{background:light-dark(#f2f9ee,#17241a);border:1px solid light-dark(#cfe6c4,#2c4a2c);border-radius:14px;padding:4px 16px 12px;margin-top:18px}
+.logic .safe h3{margin-top:12px}
+.opt[disabled]{opacity:.55;cursor:default}
+.scr.land{padding:14px 14px 130px}
+.hero{position:relative;border-radius:22px;overflow:hidden}.hero .art{border-radius:0;display:block}
+.hero-t{padding:4px 4px 12px}.hero-t h1{font-size:36px;margin:8px 0 2px;color:#1f2a1f}.hero-t p{margin:0;font-weight:700;font-size:15px;color:#2b3a2a}
+.pcard{position:relative;border-radius:18px;overflow:hidden;margin-top:12px;opacity:0;animation:rise .6s ease forwards}
+.pcard .art{border-radius:0;display:block}
+.pcap{position:absolute;left:10px;right:auto;max-width:calc(100% - 20px);bottom:10px;padding-right:16px!important;display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.93);border-radius:14px;padding:8px 10px;font-size:13px;line-height:1.3}
+.pcap b{font-size:15px}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.pcard{opacity:1}}
+.cta{position:absolute;left:0;right:0;bottom:0;padding:22px 18px 12px;background:linear-gradient(rgba(251,250,242,0),#fbfaf2 35%);z-index:3}
+.cta .btn{margin-top:0}.cta .link{display:block;margin:2px auto 0}
+.btn.social{background:#fff;border:1.5px solid #cfd5c3;color:#1f2a1f;margin-top:10px;gap:10px}
+.or{display:flex;align-items:center;gap:10px;margin:18px 0 2px;font-size:12px;color:var(--mut);font-weight:600}
+.or::before,.or::after{content:"";flex:1;height:1px;background:#dfe3d3}
+.privacy{background:var(--g)!important;border-color:#b9dcaa!important;align-items:flex-start}.privacy .pi{background:#fff}
+.segbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#eef0e4;border-radius:14px;padding:4px;gap:4px;margin-bottom:10px}
+.segbar button{border:0;background:none;border-radius:10px;padding:8px 4px;font-size:12.5px;font-weight:800;color:#566453;cursor:pointer;min-height:48px;line-height:1.2}
+.segbar button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.segbar small{display:block;font-weight:600;font-size:11px;color:var(--mut);margin-top:2px}
+.strip-h{display:flex;justify-content:space-between;align-items:center;margin-top:16px}.strip-h .link{padding:6px 0}
+.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 0 4px;scrollbar-width:none}
+.idea-mini{flex:0 0 76%;scroll-snap-align:start;text-align:left;background:var(--y);border:1px solid #e8cf6a;border-radius:16px;padding:12px;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.35}
+.hostcta{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--y);border:1.5px solid #e8cf6a;border-radius:16px;padding:12px;margin-bottom:12px;cursor:pointer;color:var(--ink)}
+.hostcta .pi{background:#fff}
+.fgo{margin-top:8px}.fgo .stack{margin:0}.fgo .stack .av{width:30px;height:30px;font-size:11px}
+.reqb{width:100%;text-align:left;cursor:pointer;color:inherit;background:var(--g)!important;border-color:#b9dcaa!important}.reqb .stack{margin:0}
+.msgrow{width:100%;text-align:left;cursor:pointer;color:inherit}
+.btn.loc{margin-top:0;justify-content:flex-start;padding:0 14px}.btn.loc[disabled]{opacity:.7}
+.clip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px}
+html,body{height:100%}
+body.app{background:#e9efe2;min-height:100vh;display:flex;align-items:center;justify-content:center}
+body.app .phone{margin:16px auto}
+@media (max-width:600px){body.app{background:#fbfaf2;display:block}body.app .phone{width:100%;max-width:none;height:100vh;height:100dvh;border:0;border-radius:0;box-shadow:none;margin:0}}
+.phone .scr{padding-top:calc(22px + env(safe-area-inset-top,0px))}
+.phone .tabs{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+.phone .compose,.phone .cta{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+.phone .fab{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+</style>
+</head>
+<body class="app">
+<div class="phone ph" id="phone"></div>
+<div id="logic" hidden></div><nav id="flow" hidden></nav>
+<script>
+{
+/* ---------------- data ---------------- */
+const APP="NE Circle";
+const STATES=["Arunachal Pradesh","Assam","Manipur","Meghalaya","Mizoram","Nagaland","Sikkim","Tripura"];
+const CITIES=["Delhi","Bengaluru","Mumbai","Pune","Hyderabad","Kolkata","Chennai"];
+const GENDERS=["Woman","Man","Non-binary","Prefer not to say"];
+const DISPOSABLE=["mailinator.com","tempmail.com","10minutemail.com","guerrillamail.com","yopmail.com","trashmail.com","temp-mail.org"];
+const SAT=[["trek","Out on a trek or a long ride"],["cafe","Cafés, thrift stores, people-watching"],["game","Gaming or an anime binge"],["cook","Cooking something from home"]];
+const TIME=[["new","Less than 3 months"],["year","Under a year"],["mid","1 to 3 years"],["vet","More than 3 years"]];
+const HEREFOR=["Make friends","Find people to collab with","Go to events","Buy stuff from home","Sell what I make","Just looking around"];
+const INTERESTS=["Music","Football","Anime","Cosplay","Skating","Thrift","Fashion","Food","Photography","Treks"];
+const REPORT_REASONS=["Fake profile or not from the NE","Harassment or unwanted messages","Racist or abusive language","Scam, spam or selling","Looks under 18","Something else"];
+const COLORS=["#cdebc1","#ffe27a","#f6d3b8","#c9def5","#e7d6f2","#d8ecd0","#ffd9d0","#d4e9e2"];
+const PILLARS={disc:{name:"Discover",tab:"discover",line:"People from home who can help you settle, and people to make things with."},irl:{name:"Meet IRL",tab:"irl",line:"Events to go to, or host your own."},one:{name:"One on One",tab:"one",line:"Befriend people going where you're going, one at a time."},made:{name:"Made in NE",tab:"made",line:"Find, and sell, things from home."}};
+const PEOPLE=[
+ {id:"lipi",name:"Lipi",age:26,from:"Shillong",state:"Meghalaya",yrs:4,helper:true,verified:true,bio:"Illustrator. Looking for a writer to make a comic with.",ints:["Anime","Photography","Thrift"],events:["thrift","anime"],col:0},
+ {id:"tenzin",name:"Tenzin",age:27,from:"Tawang",state:"Arunachal Pradesh",yrs:2,helper:false,verified:true,bio:"Shoots street photography on weekends. Up for photo walks.",ints:["Photography","Treks"],events:["hornbill"],col:3},
+ {id:"daniel",name:"Daniel",age:24,from:"Aizawl",state:"Mizoram",yrs:1,helper:false,verified:true,bio:"Looking for people to play Sunday football with.",ints:["Football","Anime","Food"],events:["hornbill","football"],col:1},
+ {id:"aren",name:"Aren",age:29,from:"Kohima",state:"Nagaland",yrs:6,helper:true,verified:true,bio:"Want to start a podcast about growing up in the NE.",ints:["Music","Food"],events:["hornbill","carols"],col:2},
+ {id:"pema",name:"Pema",age:23,from:"Gangtok",state:"Sikkim",yrs:0,helper:false,verified:false,bio:"Just moved for my first job. Know nobody yet, say hi!",ints:["Music","Skating","Food"],events:["thrift","hornbill"],col:4},
+ {id:"rohan",name:"Rohan",age:31,from:"Kokrajhar",state:"Assam",yrs:7,helper:true,verified:true,bio:"Seven years in Delhi. Ask me about PGs, doctors and where to find good pitha.",ints:["Football","Food","Music"],events:["football","carols"],col:5},
+ {id:"chingkhei",name:"Chingkhei",age:25,from:"Imphal",state:"Manipur",yrs:3,helper:true,verified:true,bio:"Midfielder, K-pop dancer, eromba evangelist.",ints:["Football","Music","Fashion"],events:["football","hornbill"],col:6},
+ {id:"riya",name:"Riya",age:24,from:"Agartala",state:"Tripura",yrs:0,helper:false,verified:false,bio:"New in Delhi for my master's. Into thrifting and cosplay.",ints:["Cosplay","Thrift","Anime"],events:["anime","thrift"],col:7}
+];
+const STATE_LANGS={"Arunachal Pradesh":["Nyishi","Adi","Galo","Apatani","Monpa","Mishmi"],"Assam":["Assamese","Bodo","Mising","Karbi","Dimasa","Bengali"],"Manipur":["Meitei (Manipuri)","Tangkhul","Thadou","Paite","Mao"],"Meghalaya":["Khasi","Garo","Pnar"],"Mizoram":["Mizo","Hmar","Lai","Mara"],"Nagaland":["Nagamese","Ao","Angami","Lotha","Sema","Konyak"],"Sikkim":["Nepali","Bhutia","Lepcha","Limbu"],"Tripura":["Kokborok","Bengali","Reang"]};
+const GREET={"Mizo":"Chibai","Khasi":"Khublei","Meitei (Manipuri)":"Khurumjari","Kokborok":"Khulumkha","Assamese":"Nomoskar","Nepali":"Namaste"};
+const PLANGS={lipi:["Khasi","English"],tenzin:["Monpa","Hindi"],daniel:["Mizo","English"],aren:["Angami","Nagamese"],pema:["Nepali","Lepcha"],rohan:["Bodo","Assamese"],chingkhei:["Meitei (Manipuri)","English"],riya:["Kokborok","Bengali"]};
+PEOPLE.forEach(p=>p.langs=PLANGS[p.id]);
+const EVENTS=[
+ {id:"anime",title:"Anime watch party",place:"Munirka",when:"Fri 18 Dec · 8 pm",price:"₹100, snacks included",cats:["Anime"],going:14,art:"anime",host:"Anime NE community",desc:"Big screen, floor cushions, two episodes and a lot of opinions. Cosplay welcome."},
+ {id:"hornbill",title:"Hornbill Night, Hauz Khas",place:"Hauz Khas",when:"Sat 19 Dec · 7 pm",price:"Free entry",cats:["Festivals","Music","Food"],going:18,art:"fest",host:"NE in Delhi community",desc:"Food stalls, live music and probably some dancing. Come hungry."},
+ {id:"thrift",title:"NE Thrift Pop-up",place:"Shahpur Jat",when:"Sun 20 Dec · 11 am",price:"Free entry",cats:["Thrift","Fashion"],going:42,art:"thrift",host:"Thrift NE Delhi community",desc:"Twenty racks from NE thrifters and small labels. Bring a tote."},
+ {id:"football",title:"Sunday 7-a-side",place:"Nehru Park",when:"Sun 20 Dec · 7 am",price:"₹150 for the turf",cats:["Football"],going:12,art:"ball",host:"Chingkhei (verified)",desc:"Friendly game, all levels. Two teams, rolling subs, chai after."},
+ {id:"carols",title:"Christmas carols and potluck",place:"Safdarjung Enclave",when:"Fri 25 Dec · 6 pm",price:"Bring a dish",cats:["Festivals","Food","Music"],going:31,art:"star",host:"Aren (verified)",desc:"Carols in Mizo, Khasi, Nagamese and English, then a potluck from every state."}
+];
+const PRODUCTS=[
+ {id:"p1",name:"Bamboo shoot pickle",price:350,seller:"Meren",place:"Kohima",origin:"ne",ships:"All of India",art:"jar",made:"Nagaland",vs:true},
+ {id:"p2",name:"Handwoven stole",price:1200,seller:"Mary",place:"Imphal",origin:"ne",ships:"All of India",art:"cloth",made:"Manipur",vs:true},
+ {id:"p3",name:"Assam CTC tea, 500 g",price:280,seller:"Bikash",place:"Dibrugarh",origin:"ne",ships:"All of India",art:"tea",made:"Assam",vs:true},
+ {id:"p4",name:"Cane lamp",price:900,seller:"Rina",place:"Agartala",origin:"ne",ships:"All of India",art:"lamp",made:"Tripura",vs:false},
+ {id:"p5",name:"Smoked pork, 1 kg",price:650,seller:"Hill Kitchen",place:"Humayunpur, Delhi",origin:"city",ships:"Delhi only",art:"pork",made:"Nagaland",vs:true},
+ {id:"p6",name:"Akhuni and raja mircha",price:220,seller:"Seven Sisters Store",place:"Munirka, Delhi",origin:"city",ships:"Delhi only",art:"jar2",made:"Nagaland",vs:true},
+ {id:"p7",name:"Mizo puan",price:2400,seller:"Lalrin",place:"Aizawl",origin:"ne",ships:"All of India",art:"cloth2",made:"Mizoram",vs:true},
+ {id:"p8",name:"Black rice, 1 kg",price:240,seller:"Seven Sisters Store",place:"Munirka, Delhi",origin:"city",ships:"Delhi only",art:"rice",made:"Manipur",vs:true}
+];
+const IDEAS=[
+ {id:"i1",by:"aren",text:"Want to start a podcast about growing up in the NE. Need a co-host.",need:["Anyone keen"],where:"Online",count:6},
+ {id:"i2",by:"lipi",text:"Making a comic about a Khasi girl's first year in a big city. Need a writer.",need:["Writer"],where:"Delhi",count:3},
+ {id:"i3",by:"chingkhei",text:"Starting an NE dance crew for college fests. Need dancers and someone who can edit reels.",need:["Musician","Designer"],where:"Delhi",count:9}
+];
+
+/* ---------------- state ---------------- */
+const S={screen:"landing",hist:[],authed:false,codeMode:"signup",email:"",
+ name:"",from:"",city:"Delhi",dob:"",gender:"",womenOnly:false,discoverable:true,
+ verify:"none",rec:0,cityGps:false,locating:false,langs:["Assamese","English"],
+ sat:"trek",time:"new",helper:false,herefor:["Make friends","Go to events","Buy stuff from home"],ints:["Music","Anime","Treks"],
+ joined:null,topPillar:null,seenTop:false,
+ dTab:"People",dFilter:"All",dq:"",ideas:IDEAS.map(i=>({...i})),counted:{},connected:{},collab:{},
+ irlCats:[],going:{},myEvents:[],event:"hornbill",
+ mTab:"Buy",mFilter:"All",mq:"",myProducts:[],product:"p1",
+ passed:{},blocked:{},hellos:0,friends:{lipi:true,daniel:true,chingkhei:true},req:{pema:"pending"},incomingSent:false,chatWith:"daniel",meetTip:{},
+ chats:{pema:[["them","Hi! I saw you're new in Delhi too. I just moved from Gangtok and don't know anyone yet. Want to go to Hornbill Night together?"]],daniel:[["them","hey! saw you play on Sundays. where do you guys usually play?"],["me","Lodhi Garden side, most weeks. you should come"],["them","ok I'm in. also, any decent NE food place near there?"],["me","Hornbill Café, trust me"]]},
+ ideaNeed:["Writer"],ideaWhere:"Online",hostKind:"Potluck",hostVis:"My communities",sellShips:"All of India",sheet:null};
+
+/* ---------------- helpers ---------------- */
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const P=id=>PEOPLE.find(p=>p.id===id);
+const ini=n=>esc((n||"?").split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase());
+const av=(p,cls="")=>`<span class="av ${cls}" style="background:${COLORS[p.col%COLORS.length]}" aria-hidden="true">${ini(p.name)}</span>`;
+const myName=()=>S.name.trim()||"Anu";
+const fromState=()=>S.from||"Assam";
+const inr=n=>"₹"+Number(n).toLocaleString("en-IN");
+const newcomer=()=>S.time==="new"||S.time==="year";
+const verified=()=>S.verify==="verified";
+const helloLimit=()=>verified()?10:3;
+const shareLang=p=>p.langs.filter(l=>S.langs.includes(l)&&l!=="English"&&l!=="Hindi");
+const pendingReqs=()=>Object.keys(S.req).filter(k=>S.req[k]==="pending"&&!S.blocked[k]);
+const langOptions=()=>{const o=[...(STATE_LANGS[S.from]||[]),"English","Hindi"];S.langs.forEach(l=>{if(!o.includes(l))o.unshift(l)});return o};
+const friendsGoing=e=>PEOPLE.filter(p=>S.friends[p.id]&&visible(p)&&p.events.includes(e.id));
+const friendLine=f=>f.length===1?`${f[0].name} is going`:f.length===2?`${f[0].name} and ${f[1].name} are going`:`${f[0].name}, ${f[1].name} and ${f.length-2} more friend${f.length>3?"s":""} are going`;
+const vbadge=p=>p.verified?'<span class="badge g" title="Verified by the community">✓ Verified</span>':'<span class="badge o">Not verified yet</span>';
+const ICON={
+ back:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+ home:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6h-6v6H4z"/></svg>',
+ disc:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="10" r="2.5"/><path d="M3 19c.8-3.4 3.2-5 6-5s5.2 1.6 6 5M15 15.2c2.6-.5 4.8.8 5.6 3.8"/></svg>',
+ irl:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor"/></svg>',
+ made:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8a3 3 0 016 0"/></svg>',
+ one:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 13.5s-3-1.8-3-3.6a1.6 1.6 0 013-.8 1.6 1.6 0 013 .8c0 1.8-3 3.6-3 3.6z" fill="currentColor" stroke="none"/></svg>',
+ bell:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 004 0"/></svg>',
+ chat:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+ shield:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.2 8.3-7 10-3.8-1.7-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>',
+ search:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b7767" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>',
+ more:'<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+ cam:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1f4d29" stroke-width="1.8" aria-hidden="true"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+ pin:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1f4d29" stroke-width="2" aria-hidden="true"><path d="M12 21s-6-5.6-6-11a6 6 0 0112 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.3"/></svg>',
+ plus:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+ google:'<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 01-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0012 22z"/><path fill="#FBBC05" d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 000 9.2z"/><path fill="#EA4335" d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 003.1 7.4L6.4 10c.8-2.3 3-4.1 5.6-4.1z"/></svg>',
+ fb:'<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#1877F2"/><path fill="#fff" d="M13.2 21v-6.6h2.2l.4-2.6h-2.6v-1.6c0-.8.3-1.3 1.3-1.3h1.4V6.6c-.3 0-1.1-.1-2-.1-2 0-3.3 1.2-3.3 3.4v1.9H8.4v2.6h2.2V21z"/></svg>',
+ mic:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>',
+ hands:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="7" r="3"/><circle cx="16" cy="7" r="3"/><path d="M2 20c.6-3.6 3-5.5 6-5.5s5.4 1.9 6 5.5M14.5 14.7c3.4-.7 6.6 1 7.5 5.3"/></svg>'
+};
+
+/* simple illustrations: hills + a motif per subject */
+function art(kind,h=150){
+  const pal={fest:["#ffe27a","#b4e0a2","#7fbf6c"],thrift:["#fff1ad","#f6d3b8","#e2a57d"],ball:["#d6efc9","#9fd28a","#5fa64c"],star:["#1f4d29","#2f6b3a","#ffe27a"],anime:["#e7d6f2","#c9def5","#8fb1de"],
+    jar:["#fff1ad","#cdebc1","#9fd28a"],jar2:["#ffd9d0","#fff1ad","#e9b44a"],cloth:["#cdebc1","#ffe27a","#c0392b"],cloth2:["#fff1ad","#1f4d29","#e0452b"],tea:["#d8ecd0","#7fbf6c","#2f6b3a"],lamp:["#fff1ad","#e9c46a","#a6762a"],pork:["#f6d3b8","#cdebc1","#8a4b2a"],rice:["#e7d6f2","#cdebc1","#3b2747"],user:["#fff1ad","#cdebc1","#7fbf6c"],circle:["#fff1ad","#cdebc1","#9fd28a"],valley:["#fff1ad","#cdebc1","#7fbf6c"],valley2:["#d8ecd0","#b4e0a2","#5fa64c"],river:["#fff1ad","#cdebc1","#9fd28a"],garden:["#fff6c8","#b4e0a2","#2f6b3a"]}[kind]||["#fff1ad","#cdebc1","#7fbf6c"];
+  const [a,b,c]=pal;
+  let m="";
+  if(kind==="fest")m=`<path d="M20 40 Q160 80 300 36" stroke="#1f2a1f" stroke-width="1.5" fill="none"/>${[50,100,150,200,250].map((x,i)=>`<g transform="translate(${x} ${48+Math.sin(i)*8})"><rect x="-8" y="0" width="16" height="22" rx="7" fill="${i%2?"#e0452b":"#fff1ad"}" stroke="#1f2a1f" stroke-width="1.2"/></g>`).join("")}<path d="M200 118 q20-34 46-26 q-6 8 4 12 q-24 4-22 26z" fill="#1f2a1f"/><path d="M246 92 q12-4 18 4 l-12 2z" fill="#ffe27a"/>`;
+  if(kind==="thrift")m=`<path d="M160 40 v10 m0 0 l-60 40 h120z" stroke="#1f2a1f" stroke-width="3" fill="none"/><path d="M110 92 h100 l-12 46 h-76z" fill="#fff" stroke="#1f2a1f" stroke-width="2"/><path d="M120 108 h80" stroke="${c}" stroke-width="6"/>`;
+  if(kind==="ball")m=`<rect x="200" y="50" width="90" height="56" fill="none" stroke="#fff" stroke-width="4"/><circle cx="110" cy="104" r="26" fill="#fff" stroke="#1f2a1f" stroke-width="2"/><path d="M110 92 l10 7 -4 12 h-12 l-4-12z" fill="#1f2a1f"/>`;
+  if(kind==="star")m=`<path d="M160 30 l8 20 22 2 -17 14 6 21 -19-12 -19 12 6-21 -17-14 22-2z" fill="#ffe27a"/>${[100,130,190,220].map(x=>`<rect x="${x}" y="96" width="10" height="34" rx="3" fill="#fff1ad"/><path d="M${x+5} 86 q5 6 0 10 q-5-4 0-10z" fill="#ffb020"/>`).join("")}`;
+  if(kind==="anime")m=`<rect x="80" y="34" width="160" height="86" rx="10" fill="#1f2a1f"/><rect x="88" y="42" width="144" height="70" rx="6" fill="${a}"/><circle cx="150" cy="74" r="14" fill="#fff"/><circle cx="174" cy="74" r="14" fill="#fff"/><circle cx="153" cy="76" r="6" fill="#1f2a1f"/><circle cx="177" cy="76" r="6" fill="#1f2a1f"/>`;
+  if(kind==="jar"||kind==="jar2")m=`<rect x="125" y="34" width="70" height="14" rx="4" fill="${c}"/><rect x="116" y="46" width="88" height="92" rx="16" fill="#fff" stroke="#1f2a1f" stroke-width="2"/><rect x="116" y="76" width="88" height="34" fill="${kind==="jar"?"#cdebc1":"#ffd9d0"}"/><path d="M130 62 q30 10 60 0" stroke="${kind==="jar"?"#5fa64c":"#e0452b"}" stroke-width="5" fill="none"/>`;
+  if(kind==="cloth"||kind==="cloth2")m=`<path d="M90 30 h140 v110 h-140z" fill="${b}"/>${[0,1,2,3,4].map(i=>`<rect x="90" y="${38+i*22}" width="140" height="7" fill="${c}"/>`).join("")}${[0,1,2,3,4,5,6].map(i=>`<path d="M${100+i*20} 140 v12" stroke="${c}" stroke-width="3"/>`).join("")}`;
+  if(kind==="tea")m=`<path d="M110 70 h90 v40 a30 30 0 01-30 30 h-30 a30 30 0 01-30-30z" fill="#fff" stroke="#1f2a1f" stroke-width="2"/><path d="M200 80 q24 0 18 22 q-4 10-18 8" stroke="#1f2a1f" stroke-width="2" fill="none"/><path d="M135 40 q8 10 0 20 M160 36 q8 10 0 20" stroke="#1f2a1f" stroke-width="2" fill="none"/>`;
+  if(kind==="lamp")m=`<path d="M160 20 v20" stroke="#1f2a1f" stroke-width="2"/><path d="M110 40 h100 l-14 70 h-72z" fill="${b}" stroke="${c}" stroke-width="3"/>${[0,1,2,3].map(i=>`<path d="M${120+i*22} 40 l${-2+i} 70" stroke="${c}" stroke-width="2"/>`).join("")}<ellipse cx="160" cy="122" rx="36" ry="7" fill="#ffe27a" opacity=".8"/>`;
+  if(kind==="pork")m=`<rect x="100" y="60" width="120" height="60" rx="14" fill="${c}"/><path d="M112 76 h96 M112 92 h96 M112 108 h96" stroke="#f6d3b8" stroke-width="3"/>`;
+  if(kind==="rice")m=`<ellipse cx="160" cy="112" rx="70" ry="18" fill="#fff" stroke="#1f2a1f" stroke-width="2"/><path d="M96 108 q64-60 128 0" fill="${c}"/>`;
+  if(kind==="user")m=`<circle cx="160" cy="78" r="34" fill="#fff" stroke="#1f4d29" stroke-width="2"/>`;
+  if(kind==="valley")m=`<circle cx="252" cy="38" r="18" fill="#fff6c8" stroke="#e9c46a" stroke-width="2"/><path d="M0 112 L70 42 L118 90 L172 28 L250 106 L320 62 V160 H0z" fill="#9fd28a"/><path d="M172 28 l-15 15 h30z M70 42 l-12 12 h24z" fill="#fff"/><path d="M0 112 L70 42 L118 90 L172 28 L250 106 L320 62" fill="none" stroke="#5fa64c" stroke-width="2"/><path d="M40 160 C100 128 130 122 172 118 S240 112 270 98" stroke="#c9def5" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M30 60 q8-6 16 0 q8-6 16 0" stroke="#1f2a1f" stroke-width="1.6" fill="none"/>`;
+  if(kind==="valley2")m=`${[[52,92],[96,100],[226,88],[268,98]].map(([x,y])=>`<rect x="${x}" y="${y}" width="24" height="18" fill="#fff" stroke="#1f2a1f" stroke-width="1.2"/><path d="M${x-4} ${y+2} l16-14 16 14z" fill="#e0452b" stroke="#1f2a1f" stroke-width="1.2"/>`).join("")}<path d="M130 160 C150 130 170 120 200 100" stroke="#fff1ad" stroke-width="8" fill="none"/><circle cx="150" cy="104" r="8" fill="#f6d3b8" stroke="#1f2a1f" stroke-width="1.4"/><path d="M140 126 q10-18 20 0z" fill="#c9def5" stroke="#1f2a1f" stroke-width="1.4"/><circle cx="176" cy="96" r="8" fill="#ffe27a" stroke="#1f2a1f" stroke-width="1.4"/><path d="M166 118 q10-18 20 0z" fill="#ffd9d0" stroke="#1f2a1f" stroke-width="1.4"/>`;
+  if(kind==="river")m=`<circle cx="70" cy="40" r="16" fill="#fff6c8" stroke="#e9c46a" stroke-width="2"/><path d="M0 146 C80 118 160 140 320 108 V160 H0z" fill="#c9def5"/><path d="M60 140 q20-6 40 0 M200 128 q20-6 40 0" stroke="#fff" stroke-width="2" fill="none"/><circle cx="148" cy="86" r="10" fill="#f6d3b8" stroke="#1f2a1f" stroke-width="1.5"/><circle cx="178" cy="86" r="10" fill="#ffe27a" stroke="#1f2a1f" stroke-width="1.5"/><path d="M134 114 q14-24 28 0z" fill="#fff" stroke="#1f2a1f" stroke-width="1.5"/><path d="M164 114 q14-24 28 0z" fill="#e7d6f2" stroke="#1f2a1f" stroke-width="1.5"/><path d="M240 60 v50 M228 72 q12-20 24 0 M226 86 q14-22 28 0" stroke="#2f6b3a" stroke-width="3" fill="#7fbf6c"/>`;
+  if(kind==="garden")m=`<circle cx="262" cy="36" r="16" fill="#ffe27a"/>${[0,1,2,3].map(i=>`<path d="M-10 ${96+i*16} Q160 ${80+i*16} 330 ${96+i*16}" stroke="#2f6b3a" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="16 7"/>`).join("")}<path d="M96 70 l8-16 8 16z" fill="#e0452b"/><rect x="99" y="70" width="10" height="14" fill="#f6d3b8"/>`;
+  if(kind==="circle")m=`${[[70,96,"#f6d3b8"],[115,84,"#c9def5"],[160,78,"#ffe27a"],[205,84,"#e7d6f2"],[250,96,"#ffd9d0"]].map(([x,y,f])=>`<circle cx="${x}" cy="${y-22}" r="13" fill="${f}" stroke="#1f2a1f" stroke-width="1.6"/><path d="M${x-17} ${y+14} q17-30 34 0z" fill="${f}" stroke="#1f2a1f" stroke-width="1.6"/>`).join("")}<ellipse cx="160" cy="44" rx="128" ry="30" fill="none" stroke="#1f4d29" stroke-width="2" stroke-dasharray="4 6"/>`;
+  return `<svg class="art" viewBox="0 0 320 160" style="height:${h}px" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration"><rect width="320" height="160" fill="${a}"/><path d="M0 120 Q80 70 160 112 T320 96 V160 H0z" fill="${b}"/><path d="M0 140 Q100 108 200 136 T320 128 V160 H0z" fill="${c}" opacity=".55"/>${m}</svg>`;
+}
+
+/* ---------------- derived logic ---------------- */
+function communities(){
+  const st=fromState(),c=S.city,list=[];
+  const add=(id,name,members,next,why,score)=>list.push({id,name,members,next,why,score});
+  add("city",`NE in ${c}`,"3.1k members","meetup this Sat",`You live in ${c}`,100);
+  add("state",`${st} in ${c}`,"640 members","potluck on the 26th",`You're from ${st}`,95);
+  if(newcomer())add("new",`New in ${c}`,"410 members","welcome walk Sun",`You moved here recently`,90);
+  if(S.sat==="trek"||S.ints.includes("Treks"))add("trek","Trek & Ride NE","1.4k members","Dzükou trip in Jan",S.sat==="trek"?"You'd spend Saturday on a trek":"You picked treks",80);
+  if(S.sat==="game"||S.ints.includes("Anime")||S.ints.includes("Cosplay"))add("anime","Anime NE","850 members","watch party Fri",S.ints.includes("Anime")?"You picked anime":"You'd spend Saturday gaming",75);
+  if(S.sat==="cafe"||S.ints.includes("Thrift")||S.ints.includes("Fashion"))add("thrift",`Thrift NE ${c}`,"2.2k members","pop-up Sun",S.ints.includes("Thrift")?"You like thrift":"You'd spend Saturday in thrift stores",70);
+  if(S.ints.includes("Football"))add("football",`NE Football ${c}`,"720 members","7-a-side every Sun","You picked football",68);
+  if(S.ints.includes("Music"))add("music","NE Music Circle","1.1k members","open mic on the 22nd","You picked music",66);
+  if(S.sat==="cook"||S.ints.includes("Food"))add("food","Cooking from home","980 members","recipe swap Thu",S.sat==="cook"?"You'd spend Saturday cooking":"You picked food",64);
+  return list.sort((a,b)=>b.score-a.score).slice(0,6);
+}
+function ensureJoined(){if(!S.joined){S.joined={};communities().forEach(c=>{if(c.id==="city"||c.id==="state")S.joined[c.id]=true})}}
+const joinedList=()=>communities().filter(c=>S.joined&&S.joined[c.id]);
+
+/* Pillar fit: each answer adds points to one or more pillars; the reasons are shown to the user. */
+function pillarScores(){
+  const sc={disc:0,irl:0,one:0,made:0},why={disc:[],irl:[],one:[],made:[]};
+  const add=(k,n,r)=>{sc[k]+=n;if(r)why[k].push(r)};
+  const h=S.herefor;
+  if(h.includes("Go to events"))add("irl",3,"You're here to go to events");
+  if(h.includes("Make friends")){add("one",3,"You're here to make friends");add("disc",1)}
+  if(h.includes("Find people to collab with"))add("disc",3,"You want people to make things with");
+  if(h.includes("Buy stuff from home"))add("made",3,"You want things from home");
+  if(h.includes("Sell what I make"))add("made",3,"You make things to sell");
+  if(h.includes("Just looking around"))["disc","irl","one","made"].forEach(k=>add(k,.5));
+  if(newcomer()){add("disc",2,`You've just moved to ${S.city}: people from home can help you settle`);add("irl",1,"Events are the fastest way to meet people when you're new")}
+  if(S.helper)add("disc",2,"You offered to help newcomers");
+  const satMap={trek:["irl","You'd spend Saturday on a trek"],cafe:["irl","You like being out and about"],game:["one","Gaming and anime friendships often start one-on-one"],cook:["made","You cook food from home"]};
+  if(satMap[S.sat])add(satMap[S.sat][0],1,satMap[S.sat][1]);
+  const im={Music:"irl",Football:"irl",Treks:"irl",Skating:"irl",Thrift:"made",Fashion:"made",Food:"made",Photography:"disc",Cosplay:"disc",Anime:"one"};
+  S.ints.forEach(i=>add(im[i],.5));
+  const tot=Object.values(sc).reduce((a,b)=>a+b,0)||1;
+  return Object.keys(sc).map(k=>({k,...PILLARS[k],pct:Math.round(sc[k]/tot*100),why:why[k]})).sort((a,b)=>b.pct-a.pct);
+}
+function allEvents(){return [...S.myEvents,...EVENTS]}
+function eventScore(e){const map={anime:"anime",thrift:"thrift",football:"football",hornbill:"music",carols:"food"};let s=0;if(e.mine)s+=50;if(S.joined&&S.joined[map[e.id]])s+=10;e.cats.forEach(c=>{if(S.ints.includes(c))s+=4});return s}
+/* Respect other people's privacy: blocked either way, and women-only profiles (Riya and Pema have it on in this sample) */
+const WOMEN_ONLY={riya:true,pema:true};
+const visible=p=>!S.blocked[p.id]&&(!WOMEN_ONLY[p.id]||S.gender==="Woman");
+function reasonFor(p){
+  const ev=p.events.map(id=>EVENTS.find(e=>e.id===id)).filter(e=>S.going[e.id]);
+  const shared=p.ints.filter(i=>S.ints.includes(i)),sl=shareLang(p),sameState=p.state===fromState();
+  const reason=ev.length?`You're both going to ${ev[0].title.split(",")[0]}`:sl.length?`You both speak ${sl[0]}`:shared.length?`You both like ${shared.slice(0,2).join(" and ").toLowerCase()}`:sameState?`Also from ${p.state}`:`Also lives in ${S.city}`;
+  return {ev:ev[0],reason,score:ev.length*100+sl.length*15+shared.length*10+(sameState?5:0)+(p.verified?3:0)};
+}
+function oneQueue(){
+  return PEOPLE.filter(p=>visible(p)&&!S.passed[p.id]&&!S.friends[p.id]&&!S.req[p.id]).map(p=>({p,...reasonFor(p)})).sort((a,b)=>b.score-a.score);
+}
+function discoverPeople(){
+  let list=PEOPLE.filter(visible).map(p=>{
+    const shared=p.ints.filter(i=>S.ints.includes(i)).length;
+    let s=shared*5+(p.state===fromState()?20:0)+shareLang(p).length*10+(p.verified?3:0);
+    if(newcomer()&&p.helper)s+=15;
+    if(!newcomer()&&p.yrs===0)s+=15;
+    return {p,s};
+  });
+  if(S.dFilter==="From my state")list=list.filter(x=>x.p.state===fromState());
+  if(S.dFilter==="Speaks my language")list=list.filter(x=>shareLang(x.p).length);
+  if(S.dFilter==="New in town")list=list.filter(x=>x.p.yrs===0);
+  if(S.dFilter==="Happy to help")list=list.filter(x=>x.p.helper);
+  const q=S.dq.trim().toLowerCase();
+  if(q)list=list.filter(x=>(x.p.name+" "+x.p.from+" "+x.p.state+" "+x.p.bio+" "+x.p.ints.join(" ")+" "+x.p.langs.join(" ")).toLowerCase().includes(q));
+  return list.sort((a,b)=>b.s-a.s).map(x=>x.p);
+}
+function pillarOrder(){
+  const o=pillarScores().map(x=>x.k);
+  return o;
+}
+
+/* ---------------- screens ---------------- */
+const SCREENS=[
+ {k:"landing",n:"1.1",t:"Landing",grp:"Onboarding"},
+ {k:"signup",n:"1.1a",t:"Sign up",grp:"Onboarding"},
+ {k:"login",n:"1.1b",t:"Log in",grp:"Onboarding"},
+ {k:"code",n:"1.1c",t:"Email code",grp:"Onboarding"},
+ {k:"basics",n:"1.2",t:"Profile basics",grp:"Onboarding"},
+ {k:"verify",n:"1.2b",t:"Home check",grp:"Onboarding"},
+ {k:"saturday",n:"1.3",t:"Free Saturday",grp:"Onboarding"},
+ {k:"time",n:"1.3b",t:"Time in city",grp:"Onboarding"},
+ {k:"herefor",n:"1.4",t:"Here for",grp:"Onboarding"},
+ {k:"pillar",n:"1.4b",t:"Your pillar",grp:"Onboarding"},
+ {k:"communities",n:"1.5",t:"Communities",grp:"Onboarding"},
+ {k:"home",n:"1.6",t:"Home",grp:"Onboarding"},
+ {k:"discover",n:"2.1",t:"Discover",grp:"Pillars"},
+ {k:"idea",n:"2.2",t:"Share an idea",grp:"Pillars"},
+ {k:"irl",n:"2.3",t:"Meet IRL",grp:"Pillars"},
+ {k:"event",n:"2.4",t:"Event",grp:"Pillars"},
+ {k:"host",n:"2.4b",t:"Host your own",grp:"Pillars"},
+ {k:"made",n:"2.5",t:"Made in NE",grp:"Pillars"},
+ {k:"product",n:"2.5b",t:"Product",grp:"Pillars"},
+ {k:"sell",n:"2.6",t:"Sell something",grp:"Pillars"},
+ {k:"one",n:"2.7",t:"One on One",grp:"Pillars"},
+ {k:"chat",n:"2.8",t:"Chat",grp:"Pillars"},
+ {k:"inbox",n:"2.9",t:"Messages and requests",grp:"Pillars"}
+];
+const TABBED=["home","discover","irl","made","one"];
+
+function topRow(step,total){
+  return `<div class="top-row"><button class="back" data-a="back" aria-label="Back">${ICON.back}</button>${step?`<span class="steps">Step ${step} of ${total}</span>`:""}</div>${step?`<div class="prog">${Array.from({length:total},(_,i)=>`<i class="${i<step?"on":""}"></i>`).join("")}</div>`:""}`;
+}
+function hdr(title){return `<div class="hdr"><h1>${title}</h1><div class="icons"><button class="ib" data-a="sheet" data-v="centre" aria-label="Safety centre">${ICON.shield}</button><button class="ib" data-a="toast" data-m="Notifications would live here" aria-label="Notifications">${ICON.bell}<span class="bd"></span></button><button class="ib" data-a="go" data-s="inbox" aria-label="Messages">${ICON.chat}${pendingReqs().length?'<span class="bd"></span>':""}</button></div></div>`}
+function tabs(){
+  const t=[["home","Home","home"],["discover","Discover","disc"],["irl","Meet IRL","irl"],["made","Made in NE","made"],["one","One on One","one"]];
+  const topTab=S.topPillar?PILLARS[S.topPillar].tab:null;
+  return `<nav class="tabs" aria-label="App tabs">${t.map(([k,l,ic])=>`<button class="${S.screen===k?"on":""}" data-a="tab" data-s="${k}" ${S.screen===k?'aria-current="page"':""}><span class="ic">${ICON[ic]}</span>${l}${k===topTab&&!S.seenTop?'<span class="bd" aria-label="Suggested for you"></span>':""}</button>`).join("")}</nav>`;
+}
+const R={};
+R.landing=()=>`<div class="scr top land">
+  <div class="hero-t"><span class="badge">Now in Delhi</span><h1>NE Circle</h1><p>Your North-East circle in the city.</p></div><div class="hero">${art("valley",190)}</div>
+  ${[["disc","valley2","Find people from home"],["irl","fest","Meet them for real"],["one","river","Make a friend, one at a time"],["made","garden","A taste of home"]].map(([k,a,l],i)=>`<div class="pcard" style="animation-delay:${(.3+i*.6).toFixed(1)}s">${art(a,118)}<div class="pcap"><span class="pi">${ICON[k]}</span><span><b>${PILLARS[k].name}</b><br>${l}</span></div></div>`).join("")}
+  <div class="cta"><button class="btn y" data-a="go" data-s="signup">Join NE Circle</button><button class="link" data-a="go" data-s="login">I already have an account</button></div></div>`;
+R.signup=()=>`<div class="scr top">${topRow()}<h1>Join NE Circle</h1>
+  <div class="card row privacy"><span class="pi">${ICON.shield}</span><div><b>Your personal details are never shared with anyone.</b><div class="small">Other members only see your first name, age, home state and what you choose to add. Never your email, phone number or where you live.</div></div></div>
+  <label class="chk"><input type="checkbox" id="ok18"> <span>I'm 18 or older, I have roots in North-East India, and I agree to the community guidelines.</span></label>
+  <p class="small err" id="serr"></p>
+  <button class="btn social" data-a="social" data-v="Google">${ICON.google} Continue with Google</button>
+  <button class="btn social" data-a="social" data-v="Facebook">${ICON.fb} Continue with Facebook</button>
+  <div class="or">or use your email</div>
+  <form data-f="signup"><label class="f" for="em">Email</label><input id="em" name="em" type="email" placeholder="you@example.com" autocomplete="email" required value="${esc(S.email)}"><button class="btn">Continue with email</button></form>
+  <p class="small" style="margin-top:12px">We never post anything to your Google or Facebook account.</p></div>`;
+R.login=()=>`<div class="scr top">${topRow()}<h1>Welcome back</h1><p class="sub">Log in the way you signed up.</p>
+  <button class="btn social" data-a="socialLogin" data-v="Google">${ICON.google} Continue with Google</button>
+  <button class="btn social" data-a="socialLogin" data-v="Facebook">${ICON.fb} Continue with Facebook</button>
+  <div class="or">or get a code by email</div>
+  <form data-f="login"><label class="f" for="lem">Email</label><input id="lem" name="lem" type="email" placeholder="you@example.com" autocomplete="email" required>
+  <p class="small err" id="lerr"></p><button class="btn">Send code</button></form></div>`;
+R.code=()=>`<div class="scr top">${topRow()}<h1>Check your email</h1><p class="sub">We sent a 6-digit code to <b>${esc(S.email||"your email")}</b>. It expires in 10 minutes. In this prototype any 6 digits work.</p>
+  <form data-f="code"><label class="f" for="otp">Code</label><input id="otp" class="otp" name="otp" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="one-time-code" required>
+  <button class="btn">${S.codeMode==="login"?"Log in":"Verify email"}</button></form>
+  <button class="link" data-a="toast" data-m="New code sent. Check spam too.">Resend code</button></div>`;
+R.basics=()=>`<div class="scr top">${topRow(1,4)}<h1>First, the basics</h1><p class="sub">Takes about a minute.</p>
+  <form data-f="basics">
+  <div class="row"><label for="photo" style="cursor:pointer"><span class="av" style="width:64px;height:64px;background:#eef0e4">${ICON.cam}</span></label><input id="photo" type="file" accept="image/*" style="display:none"><div><b>Add a photo</b><div class="small">A clear photo of your face. You can do this later.</div></div></div>
+  <label class="f" for="nm">Name</label><input id="nm" name="nm" placeholder="What should people call you?" value="${esc(S.name)}" maxlength="30">
+  <label class="f" for="fr">From</label><select id="fr" name="fr"><option value="">Pick your home state</option>${STATES.map(s=>`<option ${S.from===s?"selected":""}>${s}</option>`).join("")}</select>
+  <label class="f">Languages you speak</label><div class="small" style="margin-bottom:6px">${S.from?`Common in ${esc(S.from)}. Tick all you speak.`:"Pick your home state to see its languages."}</div>
+  <div class="chips">${langOptions().map(l=>`<button type="button" class="chip ${S.langs.includes(l)?"on":""}" data-a="lang" data-v="${esc(l)}" aria-pressed="${S.langs.includes(l)}">${esc(l)}</button>`).join("")}</div>
+  <label class="f" for="ci">Living in</label>
+  <button type="button" class="btn social loc" data-a="locate" ${S.locating?"disabled":""}>${ICON.pin} ${S.locating?"Finding your city…":S.cityGps?"Location matched: "+esc(S.city):"Use my location"}</button>
+  ${S.cityGps?`<div class="small why" style="margin:6px 0">✓ Filled from your location. We only keep the city name, never where you live.</div>`:`<div class="small" style="margin:6px 0">We only keep the city name, never your exact location. Or pick it yourself:</div>`}
+  <select id="ci" name="ci">${CITIES.map(c=>`<option ${S.city===c?"selected":""}>${c}</option>`).join("")}</select>
+  <label class="f" for="dob">Birthday</label><input id="dob" name="dob" type="date" value="${esc(S.dob)}">
+  <label class="f" for="gd">Gender</label><select id="gd" name="gd"><option value="">Choose</option>${GENDERS.map(g=>`<option ${S.gender===g?"selected":""}>${g}</option>`).join("")}</select>
+  <label class="chk"><input type="checkbox" name="wo" ${S.womenOnly?"checked":""}> <span><b>Only women can see my profile</b> (for women members)</span></label>
+  <p class="small err" id="berr"></p>
+  <button class="btn">Next</button></form></div>`;
+R.verify=()=>{
+  const pending=S.verify==="voice-pending";
+  const ll=S.langs.filter(l=>l!=="English"&&l!=="Hindi");
+  const say=ll.length?`Say hello in ${ll.slice(0,2).join(" or ")}, or any language you speak`:"Say hello in your home language, or any language you speak";
+  return `<div class="scr top">${topRow(2,4)}<h1>Help us keep it real</h1><p class="sub">NE Circle is only for people from the North-East. A short voice intro gets you a <span class="badge g">✓ Verified</span> badge. You can skip it and do it later.</p>
+  ${pending?`<div class="card" style="background:var(--g)"><b>Voice intro received</b><div class="small" style="color:#244b2c">A volunteer from the ${esc(fromState())} community listens and approves it, usually within 48 hours.</div></div>`:""}
+  <div class="card ${S.rec?"recording":""}">
+    <div class="row"><span class="pi">${ICON.mic}</span><div class="grow"><b>30-second voice intro</b><div class="small">${esc(say)}. Then tell us where home is and one thing you miss about it.</div></div></div>
+    ${S.rec?`<div class="timer"><i id="tbar" style="width:${(30-S.rec)/30*100}%"></i></div><div class="row" style="justify-content:space-between;margin-top:6px"><span class="small"><b id="tleft">${S.rec}</b> seconds left · recording (simulated)</span><button class="btn sm" data-a="recStop">Stop and send</button></div>`
+      :`<button class="btn sm" style="margin-top:10px" data-a="recStart" ${pending?"disabled":""}>${pending?"Sent for review":"Start recording"}</button>`}
+  </div>
+  <button class="btn ${pending?"":"o"}" data-a="go" data-s="saturday">${pending?"Next":"Skip for now"}</button>
+  ${pending?"":`<p class="small" style="margin-top:8px">Without the badge you can still join. You can say hi to 3 people a day (verified: 10), and you can't host open events or sell yet.</p>`}</div>`};
+R.saturday=()=>`<div class="scr top">${topRow(3,4)}<div class="q">QUESTION 1 OF 3</div><h2>It's a free Saturday. What are you doing?</h2>
+  ${SAT.map(([k,l])=>`<button class="opt ${S.sat===k?"on":""}" data-a="sat" data-v="${k}" aria-pressed="${S.sat===k}"><span class="dot"></span>${l}</button>`).join("")}
+  <button class="link" data-a="go" data-s="time">Skip this one</button>
+  <button class="btn" data-a="go" data-s="time">Next</button></div>`;
+R.time=()=>`<div class="scr top">${topRow(3,4)}<div class="q">QUESTION 2 OF 3</div><h2>How long have you been in ${esc(S.city)}?</h2>
+  ${TIME.map(([k,l])=>`<button class="opt ${S.time===k?"on":""}" data-a="time" data-v="${k}" aria-pressed="${S.time===k}"><span class="dot"></span>${l}</button>`).join("")}
+  ${S.time==="vet"||S.time==="mid"?`<button class="opt ${S.helper?"on":""}" data-a="helper" aria-pressed="${S.helper}" style="border-style:dashed"><span class="dot"></span>I'm happy to help people who've just moved here</button>`:""}
+  <button class="btn" data-a="go" data-s="herefor">Next</button></div>`;
+R.herefor=()=>`<div class="scr top">${topRow(3,4)}<div class="q">QUESTION 3 OF 3</div><h2>What are you here for?</h2><p class="sub">Pick all that fit.</p>
+  <div class="chips">${HEREFOR.map(h=>`<button class="chip ${S.herefor.includes(h)?"on":""}" data-a="tog" data-l="herefor" data-v="${h}" aria-pressed="${S.herefor.includes(h)}">${h}</button>`).join("")}</div>
+  <div class="q" style="margin-top:18px">AND WHAT ARE YOU INTO?</div><div class="chips" style="margin-top:8px">${INTERESTS.map(h=>`<button class="chip ${S.ints.includes(h)?"on":""}" data-a="tog" data-l="ints" data-v="${h}" aria-pressed="${S.ints.includes(h)}">${h}</button>`).join("")}</div>
+  <button class="btn" data-a="go" data-s="pillar" ${S.ints.length&&S.herefor.length?"":"disabled"}>See where you fit</button>
+  ${S.ints.length&&S.herefor.length?"":'<p class="small">Pick at least one of each so we can find your people.</p>'}</div>`;
+R.pillar=()=>{const sc=pillarScores(),top=sc[0];
+  return `<div class="scr top">${topRow(4,4)}<div class="q">YOUR BEST FIT</div><h1>You'll fit right in at ${top.name}</h1>
+  <div class="card" style="background:var(--y);border-color:#e8cf6a"><div class="row"><span class="pi" style="background:#fff">${ICON[top.k]}</span><div class="grow"><b style="font-size:17px">${top.name}</b><div class="small" style="color:#4b3d05">${top.line}</div></div></div>
+  <ul style="margin:10px 0 0;padding-left:18px;font-size:14px">${top.why.slice(0,3).map(w=>`<li>${esc(w)}</li>`).join("")||"<li>A bit of everything suits you</li>"}</ul></div>
+  <div class="q" style="margin-top:16px">HOW WELL EACH PILLAR FITS YOU</div>
+  ${sc.map(p=>`<div class="fit"><span>${p.name}</span><span class="fb"><i style="width:${Math.max(4,p.pct)}%"></i></span><b>${p.pct}%</b></div>`).join("")}
+  <p class="small" style="margin-top:10px">You can use all four. This decides what Home shows first.</p>
+  <button class="btn" data-a="pickPillar" data-v="${top.k}">Start with ${top.name}</button></div>`};
+R.communities=()=>{ensureJoined();return `<div class="scr top">${topRow(4,4)}<h1>We think you'll fit in here</h1><p class="sub">Based on what you told us. Join as many as you want.</p>
+  ${communities().map((c,i)=>`<div class="card row"><span class="av" style="border-radius:14px;background:${COLORS[i%8]}">${ini(c.name)}</span><div class="grow"><b>${esc(c.name)}</b><div class="small">${c.members} · ${c.next}</div><div class="why">${esc(c.why)}</div></div><button class="btn sm ${S.joined[c.id]?"":"o"}" data-a="join" data-v="${c.id}" aria-pressed="${!!S.joined[c.id]}">${S.joined[c.id]?"Joined":"Join"}</button></div>`).join("")}
+  <button class="btn" data-a="finish">Done, take me in</button></div>`};
+R.home=()=>{ensureJoined();
+  const ev=[...allEvents()].sort((a,b)=>eventScore(b)-eventScore(a))[0];
+  const idea=S.ideas[0],ip=P(idea.by)||{name:myName()};
+  const prod=PRODUCTS[0],q=oneQueue()[0];
+  const cards={
+   irl:`<button class="card" style="width:100%;text-align:left;cursor:pointer;color:inherit" data-a="openEvent" data-v="${ev.id}"><div class="tag">MEET IRL</div>${art(ev.art,110)}<b style="display:block;margin-top:8px">${esc(ev.title)}</b><div class="small">${esc(ev.when.split(" · ")[0])} · ${Math.max(3,Math.round(ev.going*.6))} people from your communities going</div></button>`,
+   disc:`<button class="card" style="width:100%;text-align:left;cursor:pointer;color:inherit" data-a="tab" data-s="discover"><div class="tag y">DISCOVER</div><div style="margin-top:4px">${newcomer()?`<b>${PEOPLE.filter(p=>p.helper&&visible(p)).length} people from home</b> have offered to help newcomers settle in ${esc(S.city)}.`:`${esc(ip.name)}${ip.from?", "+esc(ip.from):""}: “${esc(idea.text)}”`}</div></button>`,
+   made:`<button class="card row" style="width:100%;text-align:left;cursor:pointer;color:inherit" data-a="openProduct" data-v="${prod.id}"><div style="width:56px;flex:none">${art(prod.art,56)}</div><div><div class="tag">MADE IN NE</div><div>New from ${esc(prod.seller)}, ${esc(prod.place)}: ${esc(prod.name.toLowerCase())} · ${inr(prod.price)}</div></div></button>`,
+   one:q?`<button class="card row" style="width:100%;text-align:left;cursor:pointer;color:inherit" data-a="tab" data-s="one">${av(q.p)}<div><div class="tag y">ONE ON ONE</div><div><b>${esc(q.p.name)}</b> · ${esc(q.reason)}</div></div></button>`:""
+  };
+  const vcard=verified()?"":S.verify==="none"?`<div class="card row" style="background:var(--g)"><span class="pi" style="background:#fff">${ICON.shield}</span><div class="grow"><b>Get your ✓ Verified badge</b><div class="small" style="color:#244b2c">Say hi to more people, host open events and sell.</div></div><button class="btn sm" data-a="go" data-s="verify">Start</button></div>`
+    :`<div class="card" style="background:var(--g)"><b>Verification in review</b><div class="small" style="color:#244b2c">${S.verify==="voice-pending"?`A volunteer from the ${esc(fromState())} community is listening to your intro.`:"Waiting for your two friends to confirm."}</div><button class="link" style="padding:6px 0" data-a="approve">Prototype only: approve now</button></div>`;
+  return `<div class="scr">${hdr("NE Circle")}
+  <div class="q">YOUR COMMUNITIES</div><div class="comm">${joinedList().map((c,i)=>`<div><span class="av" style="background:${COLORS[i%8]}">${ini(c.name)}</span>${esc(c.name)}</div>`).join("")}<div><button class="av" style="background:#eef0e4;border:0;cursor:pointer" data-a="go" data-s="communities" aria-label="More communities">+</button>more</div></div>
+  ${vcard}
+  <div class="q" style="margin-top:10px">FOR YOU, ${esc(myName().toUpperCase())}</div>
+  ${pillarOrder().map(k=>cards[k]).join("")}</div>${tabs()}`};
+R.discover=()=>{
+  const myN=Object.keys(S.collab).length+Object.keys(S.counted).filter(k=>S.counted[k]).length;
+  const segs=[["People","People from home",`${PEOPLE.filter(visible).length} people`],["Ideas","Ideas and projects",`${S.ideas.length} looking for help`],["Collabs","My collabs",myN?`${myN} active`:"none yet"]];
+  let body="";
+  if(S.dTab==="People"){
+    const list=discoverPeople();
+    const banner=newcomer()?`<div class="card" style="background:var(--y)"><b>New in ${esc(S.city)}?</b><div class="small" style="color:#4b3d05">People from home who've lived here a while have offered to help with PGs, doctors, jobs and where to eat. Look for the <span class="badge g">Happy to help</span> badge.</div></div>`
+      :`<div class="card" style="background:var(--g)"><b>${PEOPLE.filter(p=>p.yrs===0).length} people moved to ${esc(S.city)} recently</b><div class="small" style="color:#244b2c">A hello from someone who's been here a while means a lot in the first month.</div>${S.helper?"":`<button class="btn sm" style="margin-top:10px" data-a="helper2">I'm happy to help</button>`}</div>`;
+    const strip=`<div class="strip-h"><b>Projects looking for people</b><button class="link" data-a="dTab" data-v="Ideas">See all ${S.ideas.length}</button></div><div class="strip">${S.ideas.slice(0,4).map(i=>{const p=P(i.by);return `<button class="idea-mini" data-a="dTab" data-v="Ideas"><span class="tag y">${p?esc(p.name):"You"} · needs ${esc(i.need.join(", ").toLowerCase())}</span><span>${esc(i.text)}</span></button>`}).join("")}</div>`;
+    const card=p=>{const c=S.connected[p.id],cb=S.collab[p.id],f=S.friends[p.id],sl=shareLang(p);return `<div class="card"><div class="row">${av(p)}<div class="grow"><b>${esc(p.name)}</b> ${vbadge(p)}<div class="small">${esc(p.from)} → ${esc(S.city)} · ${p.yrs===0?"arrived this year":p.yrs+(p.yrs===1?" yr":" yrs")+" here"}</div></div><button class="ib" data-a="sheet" data-v="person" data-p="${p.id}" aria-label="Report or block ${esc(p.name)}">${ICON.more}</button></div><div style="margin-top:6px">${f?'<span class="badge g">Friends</span> ':""}${p.yrs===0?'<span class="badge">New here</span> ':""}${p.helper?'<span class="badge g">Happy to help</span>':""}</div><p style="margin:8px 0 4px;font-size:14px">${esc(p.bio)}</p><div class="small">Speaks ${esc(p.langs.join(", "))}</div>${sl.length?`<div class="why">Speaks ${esc(sl[0])} too</div>`:p.state===fromState()?`<div class="why">Also from ${esc(p.state)}</div>`:""}<div class="row" style="margin-top:8px">${f?`<button class="btn sm o grow" data-a="openChat" data-v="${p.id}">Message</button>`:`<button class="btn sm o grow" data-a="connect" data-v="${p.id}" ${c?"disabled":""}>${c?"Requested":"Connect"}</button>`}<button class="btn sm grow" data-a="collab" data-v="${p.id}" ${cb?"disabled":""}>${cb?"Collab sent":"Collab"}</button></div></div>`};
+    body=`<div class="chips" style="margin-bottom:4px">${["All","From my state","Speaks my language","New in town","Happy to help"].map(f=>`<button class="chip ${S.dFilter===f?"on":""}" data-a="dFilter" data-v="${f}">${f}</button>`).join("")}</div>
+    <p class="small legend"><b>Connect</b> = become friends · <b>Collab</b> = make something together</p>${banner}
+    ${list.length?list.map((p,i)=>card(p)+(i===1?strip:"")).join("")+(list.length<2?strip:""):`<div class="empty">No one matches that yet. Try another filter.</div>${strip}`}`;
+  }else if(S.dTab==="Ideas"){
+    body=`<p class="small" style="margin:0 0 4px">Ideas people want to start, and who they need. Tap “Count me in” to join one.</p>`+S.ideas.map(i=>{const p=P(i.by),who=p?`${esc(p.name)}, ${esc(p.from)}`:`You`;return `<div class="card"><div class="tag y">IDEA · ${who.toUpperCase()}</div><p style="margin:6px 0 8px">${esc(i.text)}</p><div class="chips">${i.need.map(n=>`<span class="chip static">${esc(n)}</span>`).join("")}<span class="chip static">${esc(i.where)}</span></div><div class="row" style="margin-top:10px">${p?`<button class="btn sm ${S.counted[i.id]?"":"o"}" data-a="count" data-v="${i.id}">${S.counted[i.id]?"You're in":"Count me in"}</button>`:'<span class="badge g">Your idea</span>'}<span class="small">${i.count} ${i.count===1?"person":"people"} in</span></div></div>`}).join("");
+  }else{
+    const mine=[...Object.keys(S.collab).map(id=>`<div class="card row">${av(P(id))}<div class="grow"><b>${esc(P(id).name)}</b><div class="small">Collab request sent · waiting</div></div></div>`),...S.ideas.filter(i=>S.counted[i.id]).map(i=>`<div class="card"><div class="tag y">YOU'RE IN</div><div>${esc(i.text)}</div><div class="small">${esc(P(i.by).name)} will message you to get started</div></div>`)];
+    body=mine.length?mine.join(""):`<div class="empty">Your collabs show up here: requests you've sent, and ideas you've joined.</div>`;
+  }
+  return `<div class="scr">${hdr("Discover")}<label class="search">${ICON.search}<input id="dq" placeholder="Search people, languages, skills, ideas" value="${esc(S.dq)}" aria-label="Search"></label>
+  <div class="segbar" role="tablist">${segs.map(([k,l,n])=>`<button role="tab" aria-selected="${S.dTab===k}" class="${S.dTab===k?"on":""}" data-a="dTab" data-v="${k}">${l}<small>${n}</small></button>`).join("")}</div><div id="dbody">${body}</div></div>
+  <button class="fab" data-a="go" data-s="idea">+ Share an idea</button>${tabs()}`};
+R.idea=()=>`<div class="scr top">${topRow()}<h1>Share an idea</h1><p class="sub">Keep it short. People can ask you more.</p>
+  <form data-f="idea"><label class="f" for="it">Your idea</label><textarea id="it" name="it" maxlength="280" placeholder="What do you want to start?" required></textarea>
+  <p class="small">Don't add phone numbers or emails. People can message you in the app.</p>
+  <label class="f">Who do you need?</label><div class="chips">${["Writer","Designer","Musician","Photographer","Anyone keen"].map(n=>`<button type="button" class="chip ${S.ideaNeed.includes(n)?"on":""}" data-a="tog" data-l="ideaNeed" data-v="${n}">${n}</button>`).join("")}</div>
+  <label class="f">Where?</label><div class="chips">${["Online",S.city,"Anywhere in NE"].map(n=>`<button type="button" class="chip ${S.ideaWhere===n?"on":""}" data-a="set" data-k="ideaWhere" data-v="${esc(n)}">${esc(n)}</button>`).join("")}</div>
+  <button class="btn">Post it</button></form></div>`;
+R.irl=()=>{
+  const cats=["Festivals","Food","Music","Football","Thrift","Fashion","Anime"];
+  let list=[...allEvents()];
+  if(S.irlCats.length)list=list.filter(e=>e.cats.some(c=>S.irlCats.includes(c)));
+  list.sort((a,b)=>(friendsGoing(b).length-friendsGoing(a).length)||(eventScore(b)-eventScore(a)));
+  const withF=list.filter(e=>!e.mine&&friendsGoing(e).length),rest=list.filter(e=>e.mine||!friendsGoing(e).length);
+  const card=e=>{const f=friendsGoing(e);return `<div class="card"><button style="all:unset;cursor:pointer;display:block;width:100%" data-a="openEvent" data-v="${e.id}">${e.mine?`<span class="badge g" style="margin-bottom:6px">${e.review?"Hosted by you · in review":"Hosted by you"}</span>`:""}${art(e.art,120)}<b style="display:block;margin-top:8px">${esc(e.title)}</b><span class="small">${esc(e.when)} · ${e.going+(S.going[e.id]?1:0)} going</span><span class="small" style="display:block">By ${esc(e.host||"you")}</span></button>
+    ${f.length?`<div class="row fgo"><span class="stack">${f.slice(0,3).map(p=>av(p)).join("")}</span><span class="small"><b style="color:var(--gd)">${esc(friendLine(f))}</b></span></div>`:""}
+    <div style="margin-top:8px">${e.mine?"":`<button class="btn sm ${S.going[e.id]?"":"o"}" data-a="going" data-v="${e.id}" aria-pressed="${!!S.going[e.id]}">${S.going[e.id]?"✓ Going":"I'm going"}</button>`}</div></div>`};
+  return `<div class="scr">${hdr("Meet IRL")}
+  <button class="hostcta" data-a="go" data-s="host"><span class="pi">${ICON.plus}</span><span><b>Host your own event</b><br><span class="small">A potluck, a movie night, a jam. Small counts.</span></span></button>
+  <div class="chips"><button class="chip on" data-a="toast" data-m="City switcher: Delhi is the pilot">${esc(S.city)} ▾</button>${cats.map(c=>`<button class="chip ${S.irlCats.includes(c)?"on":""}" data-a="tog" data-l="irlCats" data-v="${c}">${c}</button>`).join("")}</div>
+  ${withF.length?`<div class="q" style="margin-top:16px">YOUR FRIENDS ARE GOING</div>${withF.map(card).join("")}`:""}
+  ${rest.length?`<div class="q" style="margin-top:16px">${withF.length?"MORE EVENTS NEAR YOU":"EVENTS NEAR YOU"}</div>${rest.map(card).join("")}`:""}
+  ${list.length?"":`<div class="empty">No events in those categories yet. Why not host one?</div>`}
+  </div>${tabs()}`};
+R.event=()=>{const e=allEvents().find(x=>x.id===S.event)||EVENTS[1];
+  const goingPeople=PEOPLE.filter(p=>p.events.includes(e.id)&&visible(p));
+  const friends=goingPeople.filter(p=>S.friends[p.id]);
+  const shown=[...friends,...goingPeople.filter(p=>!S.friends[p.id])];
+  const lead=friends[0]||goingPeople[0];
+  return `<div class="scr top">${topRow()}${art(e.art,170)}<h1 style="margin-top:12px">${esc(e.title)}</h1><div class="small">${esc(e.when)} · ${esc(e.price)}</div><div class="small">Hosted by ${esc(e.host||"you")}</div>
+  <div class="q" style="margin-top:14px">WHO'S GOING</div>
+  ${e.mine?`<div class="small">Your guests will show here as they RSVP.</div>`:`<div class="stack">${shown.slice(0,5).map(p=>av(p)).join("")}</div><div class="small">${e.going+(S.going[e.id]?1:0)} going · ${goingPeople.length} from NE in ${esc(S.city)}${lead?`, including ${esc(lead.name)}${friends.length?" (your friend)":""}`:""}</div>`}
+  <p style="margin-top:12px">${esc(e.desc)}</p>
+  ${e.mine?`<div class="card small">Exact address goes only to guests you accept.</div>`:`<div class="card small" style="background:var(--y);color:#4b3d05">Going for the first time? Tell a friend where you'll be, and meet people at the entrance, not at someone's home.</div><button class="btn ${S.going[e.id]?"o":""}" data-a="going" data-v="${e.id}">${S.going[e.id]?"✓ You're going (tap to undo)":"I'm going"}</button>`}
+  <button class="btn o" data-a="sheet" data-v="send">Send to a friend</button>
+  ${e.mine?"":`<button class="link" data-a="sheet" data-v="reportThing" data-p="event">Report this event</button>`}</div>`};
+R.host=()=>`<div class="scr top">${topRow()}<h1>Host your own</h1><p class="sub">Doesn't have to be big. A potluck counts.</p>
+  <form data-f="host"><label class="f">What kind?</label><div class="chips">${["Potluck","Movie night","Music evening","Game night","Something else"].map(n=>`<button type="button" class="chip ${S.hostKind===n?"on":""}" data-a="set" data-k="hostKind" data-v="${n}">${n}</button>`).join("")}</div>
+  <label class="f" for="hn">Name it</label><input id="hn" name="hn" placeholder="e.g. Sunday potluck at mine" maxlength="60" required>
+  <label class="f" for="hw">When</label><input id="hw" name="hw" type="datetime-local" required>
+  <label class="f" for="hp">Where</label><input id="hp" name="hp" placeholder="Your place, a café, a park…" maxlength="80" required>
+  <label class="f">Who can see it?</label><div class="chips">${["My communities","Friends only","Anyone nearby"].map(n=>`<button type="button" class="chip ${S.hostVis===n?"on":""}" data-a="set" data-k="hostVis" data-v="${n}">${n}</button>`).join("")}</div>
+  ${S.hostVis==="Anyone nearby"?`<p class="small" style="margin-top:6px">${verified()?"Open events are checked by our team first and need a public venue.":"Open events need a ✓ Verified badge. Get verified, or pick My communities."}</p>`:""}
+  <label class="f" for="hc">How many people?</label><input id="hc" name="hc" type="number" min="2" max="200" placeholder="e.g. up to 12">
+  <p class="small">The exact address is only shown to guests you accept.</p>
+  <button class="btn">Post event</button></form></div>`;
+R.made=()=>{
+  if(S.mTab==="Sell"){
+    return `<div class="scr">${hdr("Made in NE")}<div class="seg"><button class="chip" data-a="mTab" data-v="Buy">Buy</button><button class="chip on" data-a="mTab" data-v="Sell">Sell</button></div>
+    ${S.myProducts.length?`<div class="grid2">${S.myProducts.map(p=>prodCard(p)).join("")}</div>`:`<div class="empty">${art("jar",110)}<p><b>Sell what you make, or bring from home.</b></p><p class="small">Pickles, weaves, crafts, art. Buyers contact you directly; NE Circle takes no cut while we're in pilot.${verified()?"":" Selling needs a ✓ Verified badge."}</p></div>`}
+    </div><button class="fab" data-a="go" data-s="sell">+ Sell something</button>${tabs()}`;
+  }
+  let list=[...S.myProducts,...PRODUCTS];
+  if(S.mFilter==="From the NE")list=list.filter(p=>p.origin==="ne");
+  if(S.mFilter===`In ${S.city}`)list=list.filter(p=>p.origin==="city");
+  const q=S.mq.trim().toLowerCase();if(q)list=list.filter(p=>(p.name+" "+p.place+" "+p.made+" "+p.seller).toLowerCase().includes(q));
+  return `<div class="scr">${hdr("Made in NE")}<div class="seg"><button class="chip on" data-a="mTab" data-v="Buy">Buy</button><button class="chip" data-a="mTab" data-v="Sell">Sell</button></div>
+  <label class="search">${ICON.search}<input id="mq" placeholder="Search pickles, tea, handloom…" value="${esc(S.mq)}" aria-label="Search products"></label>
+  <div class="chips">${["All","From the NE",`In ${S.city}`].map(f=>`<button class="chip ${S.mFilter===f?"on":""}" data-a="mFilter" data-v="${esc(f)}">${esc(f)}</button>`).join("")}</div>
+  <div id="mbody">${list.length?`<div class="grid2">${list.map(p=>prodCard(p)).join("")}</div>`:'<div class="empty">Nothing found. Try "tea" or "pickle".</div>'}</div>
+  </div><button class="fab" data-a="go" data-s="sell">+ Sell something</button>${tabs()}`};
+function prodCard(p){return `<button class="prod" data-a="openProduct" data-v="${p.id}">${art(p.art,96)}<b>${esc(p.name)}</b><span class="pr">${inr(p.price)}</span><div class="small">${esc(p.seller)}, ${esc(p.place)}</div>${p.mine?`<span class="badge g">${p.review?"Yours · in review":"Yours"}</span>`:p.vs?'<span class="badge g">✓ Verified seller</span>':'<span class="badge o">New seller</span>'}</button>`}
+R.product=()=>{const p=[...S.myProducts,...PRODUCTS].find(x=>x.id===S.product)||PRODUCTS[0];
+  return `<div class="scr top">${topRow()}${art(p.art,200)}<h1 style="margin-top:12px">${esc(p.name)}</h1><div style="font-size:22px;font-weight:800">${inr(p.price)}</div>
+  <div class="card"><div class="row"><span class="av" style="background:var(--y)">${ini(p.seller)}</span><div class="grow"><b>${esc(p.seller)}</b> ${p.vs||p.mine?'<span class="badge g">✓ Verified seller</span>':'<span class="badge o">New seller</span>'}<div class="small">${esc(p.place)} · made in ${esc(p.made)}</div></div></div></div>
+  <div class="card small"><b style="color:var(--ink)">Ships to:</b> ${esc(p.ships)}<br>NE Circle is a directory: you pay and arrange delivery with the seller directly.</div>
+  ${p.mine?'<p class="small">This is your listing. Buyers will message you.</p>':`<div class="card small" style="background:var(--y);color:#4b3d05"><b>Buy safely:</b> for a first order, pay on delivery or pay part up front. Never share an OTP, and only pay through UPI to the name shown here.</div><button class="btn" data-a="toast" data-m="Message sent to ${esc(p.seller)}. They'll reply in Messages.">Message seller</button><button class="btn o" data-a="toast" data-m="Opens WhatsApp with the seller's business number">WhatsApp seller</button><button class="link" data-a="sheet" data-v="reportThing" data-p="listing">Report this listing</button>`}</div>`};
+R.sell=()=>`<div class="scr top">${topRow()}<h1>Sell something</h1>
+  ${verified()?"":`<div class="card small" style="background:var(--y);color:#4b3d05">New sellers' first listing is checked by our team before it goes live (usually same day). Verified sellers go live at once. <button class="link" style="padding:4px 0" data-a="go" data-s="verify">Get verified</button></div>`}
+  <form data-f="sell"><label for="sp" style="display:grid;place-items:center;height:130px;border-radius:16px;background:#eef0e4;cursor:pointer;margin-top:8px;font-weight:700;color:var(--mut)">+ add photos (your own, not from the internet)<input id="sp" type="file" accept="image/*" multiple style="display:none"></label>
+  <label class="f" for="sn">What is it?</label><input id="sn" name="sn" placeholder="e.g. Bamboo shoot pickle" maxlength="60" required>
+  <label class="f" for="spr">Price</label><input id="spr" name="spr" type="number" min="1" placeholder="₹" required>
+  <label class="f" for="sm">Made in</label><select id="sm" name="sm" required><option value="">Pick a state</option>${STATES.map(s=>`<option>${s}</option>`).join("")}</select>
+  <label class="f">Ships to</label><div class="chips">${["All of India","Only my city"].map(n=>`<button type="button" class="chip ${S.sellShips===n?"on":""}" data-a="set" data-k="sellShips" data-v="${n}">${n}</button>`).join("")}</div>
+  <p class="small">Selling food? Add your FSSAI registration number in the description. No alcohol, wildlife products or medicines.</p>
+  <button class="btn">List it</button></form></div>`;
+R.one=()=>{const q=oneQueue();const cur=q[0];const pr=pendingReqs();
+  const reqBanner=pr.length?`<button class="card row reqb" data-a="go" data-s="inbox"><span class="stack">${pr.slice(0,3).map(id=>av(P(id))).join("")}</span><div class="grow"><b>${pr.length===1?esc(P(pr[0]).name)+" said hi to you":pr.length+" people said hi to you"}</b><div class="small">Reply, or tap “I don't want this”</div></div><span class="badge">New</span></button>`:"";
+  const hint=Object.keys(S.going).length?"":`<div class="card small" style="background:var(--y);color:#4b3d05">Tip: tap “I'm going” on an event in Meet IRL. People going to the same events show up here first.</div>`;
+  const left=helloLimit()-S.hellos;
+  if(!cur)return `<div class="scr">${hdr("One on One")}${reqBanner}<div class="empty">That's everyone for now. New people join every day, so check back tomorrow.</div><button class="btn o" data-a="resetPass">Show people I passed</button></div>${tabs()}`;
+  const p=cur.p;
+  return `<div class="scr">${hdr("One on One")}<p class="sub" style="margin-top:-6px">Friends first. See where it goes.</p>${reqBanner}${hint}
+  <div class="card"><div style="height:220px;border-radius:14px;background:${COLORS[p.col]};display:grid;place-items:center;position:relative;overflow:hidden"><div style="position:absolute;inset:0">${art("user",220)}</div><span style="position:relative;font-size:46px;font-weight:800;color:#1f4d29">${ini(p.name)}</span><button class="ib" style="position:absolute;top:8px;right:8px;background:#fff" data-a="sheet" data-v="person" data-p="${p.id}" aria-label="Report or block ${esc(p.name)}">${ICON.more}</button></div>
+  <div class="why" style="margin-top:10px;font-size:13.5px">${esc(cur.reason)}</div>
+  <h2 style="margin-top:4px">${esc(p.name)}, ${p.age} ${vbadge(p)}</h2><div class="small">From ${esc(p.from)} · lives in ${esc(S.city)} · speaks ${esc(p.langs.join(", "))}</div>
+  <div class="chips" style="margin:8px 0">${p.ints.map(i=>`<span class="chip static ${S.ints.includes(i)?"on":""}">${esc(i)}</span>`).join("")}</div>
+  <div style="font-size:14px">“${esc(p.bio)}”</div></div>
+  <div class="row" style="margin-top:12px"><button class="btn o grow" style="margin:0" data-a="pass" data-v="${p.id}">Pass</button><button class="btn grow" style="margin:0" data-a="sayhi" data-v="${p.id}">Say hi</button></div>
+  <p class="small" style="text-align:center;margin-top:8px">${left>0?`${left} hello${left===1?"":"s"} left today`:"No hellos left today"}${verified()?"":" · verified members get 10 a day"}</p></div>${tabs()}`};
+R.chat=()=>{const p=P(S.chatWith)||P("daniel");
+  const q=reasonFor(p),sub=S.friends[p.id]?"Friends":q.reason;
+  const msgs=S.chats[p.id]||[];
+  const isReq=S.req[p.id]==="pending";
+  const theyReplied=msgs.some(m=>m[0]==="them");
+  const greetLang=p.langs.find(l=>GREET[l]);
+  const ices=[["Ask about home",`Hey ${p.name}! Where in ${p.state} is home? I'm from ${fromState()}.`],["Plan to meet",q.ev?`Are you going to ${q.ev.title.split(",")[0]}? We could meet there!`:`Fancy a game this Sunday? A few of us play 7-a-side.`]];
+  if(greetLang)ices.unshift([`Say hi in ${greetLang.replace(" (Manipuri)","")}`,`${GREET[greetLang]}! `]);
+  const bottom=isReq?`<div class="compose"><p class="small" style="margin:0 0 8px">${esc(p.name)} messaged you first. They can't see that you've read this until you reply.</p><div class="row"><button class="btn o grow" style="margin:0" data-a="declineReq" data-v="${p.id}">I don't want this</button><button class="btn grow" style="margin:0" data-a="acceptReq" data-v="${p.id}">Reply</button></div><button class="link" style="display:block;margin:4px auto 0" data-a="sheet" data-v="person" data-p="${p.id}">Report or block</button></div>`
+   :`<div class="compose"><div class="q" style="margin-bottom:6px">NOT SURE WHAT TO SAY?</div><div class="chips" style="margin-bottom:8px">${ices.map(([l,t])=>`<button class="chip" data-a="ice" data-v="${esc(t)}">${esc(l)}</button>`).join("")}</div>
+  <form data-f="msg"><input id="msg" name="msg" placeholder="Message…" autocomplete="off" aria-label="Message"><button class="btn sm">Send</button></form></div>`;
+  return `<div class="scr" style="padding-bottom:${isReq?150:170}px"><div class="top-row"><button class="back" data-a="back" aria-label="Back">${ICON.back}</button>${av(p)}<div class="grow"><b>${esc(p.name)}</b> ${p.verified?'<span class="badge g">✓</span>':'<span class="badge o">Not verified</span>'}<div class="small">${esc(sub)}</div></div><button class="ib" data-a="sheet" data-v="person" data-p="${p.id}" aria-label="Report or block">${ICON.more}</button></div>
+  ${isReq?`<div class="card small" style="background:var(--y);color:#4b3d05;text-align:center"><b>Message request</b> · ${esc(p.from)}, ${p.age} · ${esc(q.reason)}</div>`:""}
+  ${msgs.length?"":`<div class="card small" style="text-align:center">You and ${esc(p.name)} have something in common: <b style="color:var(--gd)">${esc(q.reason.toLowerCase())}</b>. Start there.</div>`}
+  ${isReq||theyReplied||!msgs.length||S.friends[p.id]||S.req[p.id]==="accepted"?"":`<div class="small" style="text-align:center;margin-top:8px">Message request sent. ${esc(p.name)} sees it in their requests; the chat opens fully once they reply.</div>`}
+  <div id="msgs">${msgs.map(([w,t])=>w==="sys"?`<div class="card small sys">${t}</div>`:`<div class="bub ${w}">${esc(t)}</div>`).join("")}</div></div>${bottom}`};
+R.inbox=()=>{const pr=pendingReqs();
+  const chats=Object.keys(S.chats).filter(id=>P(id)&&!S.blocked[id]&&S.req[id]!=="pending"&&S.req[id]!=="declined"&&(S.chats[id].length||S.friends[id]));
+  return `<div class="scr top">${topRow()}<h1>Messages</h1>
+  <div class="q" style="margin-top:10px">MESSAGE REQUESTS${pr.length?` (${pr.length})`:""}</div>
+  ${pr.length?pr.map(id=>{const p=P(id),m=S.chats[id].filter(x=>x[0]==="them").slice(-1)[0];return `<button class="card row msgrow" data-a="openChat" data-v="${id}">${av(p)}<div class="grow"><b>${esc(p.name)}</b> ${p.verified?'<span class="badge g">✓</span>':""}<div class="small clip">${esc(m?m[1]:"")}</div></div><span class="badge">New</span></button>`}).join(""):`<p class="small">No new requests. When someone says hi first, it shows here, and they can't see if you've read it.</p>`}
+  <div class="q" style="margin-top:16px">CHATS</div>
+  ${chats.length?chats.map(id=>{const p=P(id),last=S.chats[id].filter(x=>x[0]!=="sys").slice(-1)[0];return `<button class="card row msgrow" data-a="openChat" data-v="${id}">${av(p)}<div class="grow"><b>${esc(p.name)}</b><div class="small clip">${last?(last[0]==="me"?"You: ":"")+esc(last[1]):"Say hi"}</div></div></button>`}).join(""):'<p class="small">No chats yet.</p>'}
+  </div>`};
+
+/* ---------------- product logic ---------------- */
+const L={
+ landing:{what:"A picture-led first screen: the name, one line, and the four pillars appearing one after another as pictures. Two buttons: Join NE Circle, or log in.",
+  why:["Pictures explain faster than paragraphs, and the pillars arriving one by one tells the story in order.","Sign-up has its own screen, so this one stays light."],
+  rules:["The pillar pictures animate in once; with reduced motion turned on they simply appear."],safety:[],
+  metric:"Share of visitors who tap Join NE Circle."},
+ signup:{what:"Sign up with Google, Facebook or email, with the privacy promise up front and the 18+ and NE-roots declaration.",
+  why:["Google and Facebook sign-in is one tap, and those accounts are usually older and harder to fake than a brand-new email.","The privacy promise comes first because people are wary of where their details go."],
+  rules:["The declaration must be ticked for every sign-up method.","We only ask Google or Facebook for name and email, and never post to their account."],
+  safety:["Email, phone and where you live are never shown to other members.","Disposable emails are refused.","How to verify that members are real people is still open. Current signals: Google or Facebook sign-in, and the optional voice intro."],
+  metric:"Sign-up completion by method."},
+ login:{what:"Returning members: email, then a code. No password.",
+  why:["Passwordless login is easier than remembering a password, and removes the password-reuse risk.","Returning members go straight to Home, with no onboarding again."],
+  rules:["If an email isn't registered, we offer to sign them up instead of showing an error."],
+  safety:["Login codes are rate-limited per email and per device to stop guessing.","Banned members can't log back in with the same email."],
+  metric:"Login success rate; emails that never arrive (check spam handling)."},
+ code:{what:"A 6-digit code sent by email. In this prototype any 6 digits work.",
+  why:["It proves the person owns the email address, without passwords or ID documents.","We switched from phone to email for now: no SMS cost and no DLT registration, so we can launch faster."],
+  rules:["Code expires in 10 minutes; 5 wrong tries and they request a new one.","“Resend” is limited to once every 30 seconds."],
+  safety:["Email is weaker than phone at stopping duplicate accounts, since a new email takes a minute to create. That's why the Home check (1.2b) and its limits for unverified accounts matter more now.","We can add phone verification later, only for the Verified badge or for sellers, without changing sign-up."],
+  metric:"Code completion rate; time from sign-up to verified email."},
+ basics:{what:"Step 1 of 4: name, home state, city, birthday and gender, plus “only women can see my profile”. Photo optional. Once the home state is picked, its languages are suggested to tick.",
+  why:["These fields power the whole app. <b>From</b> decides home-state communities and matches. <b>Living in</b> decides whose events, people and shops they see. <b>Birthday</b> enforces 18+.","Gender is asked so women can turn on women-only visibility, a safety choice many women want in a new city.","Photo is optional because forcing it costs sign-ups; we nudge later."],
+  rules:["Name and home state are required.","<b>Living in:</b> “Use my location” fills the city after the phone asks permission. Only the city name is kept; the exact spot is thrown away. Picking the city by hand still works.","Location is a trust signal, not proof (it can be faked). It is re-checked quietly over time, e.g. when RSVPing, and a mismatch sends the profile to review.","Under 18: blocked with a clear message.","Women-only visibility only applies to members who choose Woman."],
+  safety:["The age check blocks minors at sign-up. Members can also report a profile that “looks under 18”.","Women-only visibility: their profile doesn't appear in Discover or One on One for men, or at events' “who's going”.","Photos, when added, must be a real face; a reverse-image check flags photos copied from the internet (to build)."],
+  metric:"Step 1 completion; share of women who turn on women-only."},
+ verify:{what:"Step 2 of 4, optional: a 30-second voice intro, reviewed by a volunteer from your state's community, earns a ✓ Verified badge. Or skip for now.",
+  why:["The prompt suggests the languages you ticked for your state, but any language, English too, is fine."],
+  rules:["Without the badge: 3 hellos a day (verified: 10), no open events, and new listings are reviewed first.","Clips are deleted after review."],
+  safety:["Vouching is paused for now. How best to verify real people is still being worked out."],
+  metric:"Share of members verified within 7 days."},
+ saturday:{what:"Question 1: “It's a free Saturday. What are you doing?” One tap.",
+  why:["Asking “what are your interests?” gets aspirational answers. A concrete scene gets honest ones.","Each answer feeds communities and the pillar fit: trek → Meet IRL, cooking → Made in NE, gaming → One on One."],
+  rules:["Skippable; answers can be changed later."],safety:[],
+  metric:"Skip rate per question."},
+ time:{what:"Question 2: how long have you been in this city? People who've been there a while can offer to help newcomers.",
+  why:["This one question turns Discover into a migrant network. Newcomers see people from home who've offered to help: PGs, doctors, jobs, a familiar meal.","People who've been here longer are invited to give that help. Both sides of the network fill up from day one."],
+  rules:["Newcomers get a “New here” badge that drops off after 12 months.","“Happy to help” is opt-in and can be turned off any time."],
+  safety:["Newcomers are the most likely to be targeted by scams (fake PG deposits, job offers). Helpers can't message them without a Connect being accepted first, and money requests in chat trigger a warning."],
+  metric:"Connections made by newcomers in their first 14 days: a first friend in the first fortnight."},
+ herefor:{what:"Question 3: what are you here for (pick any), and what are you into.",
+  why:["<b>Here for</b> carries the most weight in the pillar fit on the next screen.","<b>Interests</b> decide community suggestions and power One on One matching."],
+  rules:["At least one of each is needed to continue."],safety:[],
+  metric:"Average interests picked; link to day-7 retention."},
+ pillar:{what:"After the questions, we tell them which pillar they'll fit in best, with the reasons, plus a simple bar for how well each of the four fits.",
+  why:["It turns the questions into a payoff: “you told us this, so start here”. People are more likely to finish onboarding when they see the answers were used.","It gives a clear first action instead of four tabs to choose from.","The bars show the other three still fit, so nobody feels boxed in."],
+  rules:["Scoring: “Here for” answers count most (3 points), being new or offering help 2, the Saturday answer 1, each interest half a point.","The top pillar is shown first on Home and its tab gets a dot until visited.","They can change it any time from their profile; it's a suggestion, not a setting."],
+  safety:[],
+  metric:"Share who visit the suggested pillar in their first session; day-7 retention by suggested pillar.",flag:"New screen, as you asked."},
+ communities:{what:"Communities picked for them, each saying why (“You live in Delhi”, “You're from Assam”). Joining is one tap.",
+  why:["Communities solve the cold start: a new member has no friends yet, but communities have events and people from day one.","The city and home-state communities are joined automatically, so Home is never empty."],
+  rules:["Up to 6 suggestions, strongest match first.","At least one community stays joined."],
+  safety:["Every community has at least two volunteer moderators from that community, who can remove posts and members."],
+  metric:"Average communities joined; share who join 3 or more."},
+ home:{what:"“For you”: one card from each pillar, led by their best-fit pillar, with their communities on top. A card nudges them to get verified if they haven't.",
+  why:["Home is a set of doors into each pillar, not an endless feed.","The best-fit pillar comes first. For newcomers, the Discover card says how many people from home offered to help."],
+  rules:["At most one card per pillar above the fold.","The verify card disappears once they're verified."],
+  safety:["The shield icon at the top of every tab opens the Safety centre: who can see you, blocked people, safety tips and helplines."],
+  metric:"Tap-through per pillar card; day-1 and day-7 retention."},
+ discover:{what:"Networking: People, Ideas and Collabs. Each person shows their move (“Shillong → Delhi”), how long they've been here, and whether they're verified.",
+  why:["When an NE migrant lands in a metro, their first network is people from home. Discover makes reaching out to them normal and safe.","The move path is a stronger icebreaker than shared interests: a shared journey.","<b>Connect vs Collab:</b> Connect is a friend request; once accepted, you can chat. Collab is a request to make something together (a comic, a podcast, a band) and carries a short pitch. It goes to the Collabs tab. Keeping them separate makes intent clear, and keeps NE Circle clearly not a dating app."],
+  rules:["Ranking: same home state, then helpers (for newcomers) or newcomers (for those who've been here a while), then shared interests. Verified members get a small boost.","Connect needs acceptance before chat opens."],
+  safety:["Every card has a ••• menu with Report and Block.","Blocked people and women-only profiles (for men) never appear.","The “Fake profile or not from the NE” report reason sends the profile to the state community's moderators, who know who's real."],
+  metric:"Connections per newcomer in the first 14 days; Collab requests that get a reply."},
+ idea:{what:"Post an idea, say who you need and where.",
+  why:["Ideas give people a reason to talk that isn't small talk.","The structured “who do you need” lets us notify matching people."],
+  rules:["280 characters max; ideas expire after 30 days unless renewed."],
+  safety:["Phone numbers and emails are removed from posts automatically, so contact happens in-app, where block and report work.","Ideas can be reported like profiles."],
+  metric:"Share of ideas with at least one “count me in”."},
+ irl:{what:"Live events: attend or host. Each card says who's hosting. The + button becomes Host an event.",
+  why:["Meet IRL is where online circles turn into real friendships.","RSVPs feed One on One: people going to the same event are suggested first."],
+  rules:["Sorted by your communities and interests, then date.","Your own events are pinned and marked; open ones show “in review” until checked."],
+  safety:["Every event shows its host (a community or a named, verified member).","Open (“Anyone nearby”) events need a verified host and a public venue, and are reviewed before going live."],
+  metric:"RSVPs per weekly active member; RSVP-to-attendance rate."},
+ event:{what:"Event detail: date, price, host, who's going (friends first), a first-timer safety tip, I'm going, Send to a friend, Report.",
+  why:["Going alone is the biggest worry, so we show faces first, friends first.","Send to a friend turns a solo trip into a plan."],
+  rules:["Paid tickets link out; we don't sell tickets in the pilot."],
+  safety:["Hidden and women-only profiles count towards the number but don't show faces.","First-timer tip: tell a friend, meet at the entrance, not at someone's home.","Report this event goes to moderators; 3 reports pause it."],
+  metric:"Detail-view to RSVP conversion; shares per event."},
+ host:{what:"Host your own: kind, name, when, where, who can see it, how many.",
+  why:["Small potlucks and movie nights can happen every week and build closer friendships than big festivals.","Visibility protects safety: home events default to My communities."],
+  rules:["Anyone nearby needs a ✓ Verified host and a public venue; it's reviewed first.","The host can remove guests and cancel."],
+  safety:["The exact address is shown only to guests the host accepts.","Guests can see the host's profile and badge before asking to join."],
+  metric:"Share of events hosted by members; repeat hosts."},
+ made:{what:"A directory, not a shop: products from sellers in the NE (shipping across India) and NE sellers in Delhi (local). Buy and Sell tabs.",
+  why:["It covers two needs: a taste of home and supporting makers back home.","Being a directory means no payments, logistics or tax liability at launch."],
+  rules:["Buyers contact sellers in-app or on WhatsApp; NE Circle doesn't handle money."],
+  safety:["Each listing shows ✓ Verified seller or New seller.","New sellers' first listing is reviewed before it goes live.","Listings can be reported; 3 reports hide one until reviewed."],
+  metric:"Contact taps per listing; new listings per month."},
+ product:{what:"Product detail: price, seller and badge, where it's made and ships to, safe-buying tip, Message, WhatsApp, Report.",
+  why:["The directory needs a step where buyer meets seller. This is it.","“You pay the seller directly” sets expectations, so nobody blames NE Circle for a delivery."],
+  rules:["The seller's number is shown only through the WhatsApp button, never as plain text."],
+  safety:["Safe-buying tip: pay on delivery or part up front for a first order, never share an OTP, pay only to the name shown.","Sellers with repeated non-delivery reports lose their badge and listings."],
+  metric:"Share of product views that end in a message."},
+ sell:{what:"List something in a few fields: photos, name, price, state it's made in, where it ships.",
+  why:["Small home sellers won't fill a long form.","“Ships to” is chosen up front so buyers don't have to ask."],
+  rules:["Prohibited: alcohol, wildlife products, medicines. Food sellers add their FSSAI number."],
+  safety:["Unverified sellers' listings are reviewed first; verified sellers go live at once.","Photos must be the seller's own; copied images are flagged (to build)."],
+  metric:"Time to list; listings that get a message in 7 days."},
+ one:{what:"One person at a time, friendship first. Suggestions come from events in common, Facebook “people you may know” style, with the reason shown. Pass or Say hi.",
+  why:["The easiest friendships are with people you'll see anyway: a shared event gives a natural first message and a safe, public place to meet.","One at a time means fewer, more thoughtful hellos, and no swipe or dating feel.","<b>Why no Connect or Collab here:</b> One on One has one job, starting a friendship, so it has one action: Say hi. Connect and Collab live in Discover, where you browse many people with different intents.","Try it: RSVP to an event in Meet IRL, then come back. The order changes."],
+  rules:["Ranking: same upcoming event, then shared interests, then same home state; verified members get a small boost.","<b>Pass hides someone for 10 days.</b>","Someone who says hi first shows as a request at the top: Reply, or “I don't want this”, which removes it silently.","Shared languages are a match reason: “You both speak Assamese”.","Say hi sends a message request; the chat opens fully once they reply.","Hellos per day: 3 unverified, 10 verified."],
+  safety:["••• on the card: Report or Block.","Women-only profiles never show to men; blocked people never show.","The ✓ Verified badge is on every card."],
+  metric:"Hello-to-reply rate; pairs who both attend the event they matched on."},
+ chat:{what:"Chat opens with what you have in common, plus quick starters. ••• has Report and Block.",
+  why:["Starting a chat with a stranger is hard; common ground and starters remove that.","“Plan a game” nudges people to meet at the shared event: a public place."],
+  rules:["Until the other person replies, it's a message request: they see it in requests and can ignore it."],
+  safety:["No links until the other person replies (stops spam and phishing). Try sending one.","When someone suggests meeting, a safety tip appears in the chat. Try “see you Sunday”.","Messages asking for money or OTPs trigger a warning (to build).","Block is silent and removes the chat; reports go to moderators with the messages attached."],
+  metric:"Chats with 5+ messages; chats that lead to an RSVP to the same event."},
+ inbox:{what:"Messages: requests from people who said hi first, then your chats.",
+  why:["People who message first land in requests, not your chats, so you decide who gets through."],
+  rules:["The sender can't see you've read a request until you reply.","“I don't want this” removes it silently; the sender isn't told and can't message you again."],
+  safety:["Report or block from any request.","Links can't be sent until there's been a reply."],
+  metric:"Share of requests answered within a day."}
+};
+
+/* ---------------- render ---------------- */
+const phone=document.getElementById("phone"),logic=document.getElementById("logic"),flow=document.getElementById("flow");
+let toastTimer=null,recTimer=null;
+function render(){
+  if(TABBED.includes(S.screen))ensureJoined();
+  if(S.topPillar&&S.screen===PILLARS[S.topPillar].tab)S.seenTop=true;
+  phone.innerHTML=R[S.screen]()+`<div class="toast" id="toast" role="status"></div>`+(S.sheet?sheet():"");
+  const sc=phone.querySelector(".scr");if(sc&&S.screen==="chat")sc.scrollTop=sc.scrollHeight;
+  renderLogic();renderFlow();
+  if(S.screen==="one"&&!S.incomingSent){S.incomingSent=true;setTimeout(()=>{if(S.blocked.tenzin)return;S.req.tenzin="pending";S.chats.tenzin=[["them","Hey! Saw we're both into photography. Fancy a photo walk at Lodhi Garden this weekend?"]];render();toast("Tenzin said hi to you. See Messages.")},4000)}
+  if(location.hash.slice(1)!==S.screen){try{history.replaceState(null,"","#"+S.screen)}catch(_){}}
+}
+function renderLogic(){
+  const m=SCREENS.find(s=>s.k===S.screen),l=L[S.screen];
+  const i=SCREENS.indexOf(m),prev=SCREENS[i-1],next=SCREENS[i+1];
+  logic.innerHTML=`<span class="sid">${m.n}</span> <span class="small" style="color:var(--mut)">${m.grp}</span><h2>${m.t}</h2>
+  <p>${l.what}</p><h3>Why it works this way</h3><ul>${l.why.map(x=>`<li>${x}</li>`).join("")}</ul>
+  <h3>Rules and edge cases</h3><ul>${l.rules.map(x=>`<li>${x}</li>`).join("")}</ul>
+  ${l.safety.length?`<div class="safe"><h3>Safety and authenticity</h3><ul>${l.safety.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}
+  <div class="metric"><b>What we measure:</b> ${l.metric}</div>${l.flag?`<div class="flag"><b>Note:</b> ${l.flag}</div>`:""}
+  <div class="nav">${prev?`<button data-j="${prev.k}">← ${prev.n} ${prev.t}</button>`:""}${next?`<button data-j="${next.k}">${next.n} ${next.t} →</button>`:""}</div>
+  <details class="assume"><summary>Safety and authenticity, all in one place</summary><ul style="margin-top:10px">
+  <li><b>Getting in:</b> email code, disposable emails blocked, 18+ and NE-roots declaration, one account per email.</li>
+  <li><b>Proving you're real (optional):</b> ✓ Verified through a voice intro checked by your state's community. Google or Facebook sign-in as an extra signal. Vouching is paused. Unverified accounts have lower limits.</li>
+  <li><b>Who sees you:</b> women-only visibility, hide from Discover, block (silent, everywhere).</li>
+  <li><b>Contact:</b> accept-before-chat for Connect, message requests for Say hi, hello limits, no links until a reply, contact details stripped from posts.</li>
+  <li><b>Meeting:</b> host shown on every event, open events need a verified host and a public venue, address only to accepted guests, safety tips when meeting is planned.</li>
+  <li><b>Buying:</b> verified-seller badge, new listings reviewed, safe-payment tip, report and auto-hide after 3 reports.</li>
+  <li><b>Moderation:</b> reports on profiles, messages, events, ideas and listings; state-community moderators handle “not from the NE” reports.</li>
+  <li><b>Still to build:</b> reverse-image check on photos, money/OTP warnings in chat, phone check for sellers.</li></ul></details>
+  <details class="assume"><summary>Assumptions I made (check these)</summary><ul style="margin-top:10px">
+  <li>Pilot city is <b>Delhi</b>. The working app from earlier uses Mumbai; the city is one setting.</li>
+  <li>The showreel is gone; the landing page (1.1) explains the app and takes sign-ups.</li>
+  <li>Sign-up and login use <b>email codes</b>, not phone numbers, for now.</li>
+  <li>Screens I added: email code (1.1c), home check (1.2b), time in city (1.3b), your pillar (1.4b), product detail (2.5b).</li>
+  <li>Made in NE is a directory: no payments or delivery handled by us.</li></ul></details>`;
+}
+function renderFlow(){
+  flow.innerHTML=["Onboarding","Pillars"].map(g=>`<div class="row"><span class="lab">${g}</span>${SCREENS.filter(s=>s.grp===g).map(s=>`<button class="${S.screen===s.k?"on":""}" data-j="${s.k}" ${S.screen===s.k?'aria-current="step"':""}><span class="n">${s.n}</span>${s.t}</button>`).join("")}</div>`).join("");
+}
+function sheet(){
+  const wrap=h=>`<div class="sheet-bg" data-a="closeSheet"><div class="sheet" data-stop="1">${h}</div></div>`;
+  const t=S.sheet.t;
+  if(t==="person"){const p=P(S.sheet.p);return wrap(`<h2>${esc(p.name)}</h2><button class="opt" data-a="sheet" data-v="report" data-p="${p.id}">Report ${esc(p.name)}</button><button class="opt" data-a="block" data-v="${p.id}">Block ${esc(p.name)}</button><p class="small">Blocking is silent. They won't see you anywhere on NE Circle, and any chat is removed.</p><button class="btn o" data-a="closeSheet">Cancel</button>`)}
+  if(t==="report"||t==="reportThing"){const p=t==="report"?P(S.sheet.p):null;return wrap(`<h2>Report ${p?esc(p.name):"this "+esc(S.sheet.p)}</h2><p class="small">Reports are confidential. ${p?"Reports of fake profiles go to moderators from their state's community.":"Three reports hide it until our team checks."}</p>${REPORT_REASONS.map(r=>`<button class="opt" data-a="reported" data-v="${esc(r)}">${esc(r)}</button>`).join("")}<button class="btn o" data-a="closeSheet">Cancel</button>`)}
+  if(t==="send"){const fr=PEOPLE.filter(p=>S.friends[p.id]&&visible(p));return wrap(`<h2>Send to a friend</h2>${fr.length?fr.map(p=>`<button class="opt" data-a="sent" data-v="${p.id}">${av(p)} ${esc(p.name)}</button>`).join(""):'<p class="small">Connect with people in Discover to send them events. For now you can share the link outside the app.</p>'}<button class="btn o" data-a="toast" data-m="Link copied (prototype)">Copy link</button>`)}
+  if(t==="collab"){const p=P(S.sheet.p);return wrap(`<h2>Collab with ${esc(p.name)}</h2><p class="small">A collab request is about making something together, not just being friends. Say what you have in mind; ${esc(p.name)} sees it with your request.</p><form data-f="collab"><textarea name="cm" maxlength="200" placeholder="e.g. I write. Want to try a short comic about moving to the city?" required></textarea><button class="btn">Send collab request</button></form>`)}
+  if(t==="locperm")return wrap(`<div class="small" style="font-weight:700">Location isn't available here, so this part is simulated.</div><h2>Allow NE Circle to use your location?</h2><p class="small">We turn it into a city name straight away and never keep the exact spot.</p><button class="btn" data-a="locAllow">Allow once</button><button class="btn o" data-a="locDeny">Don't allow</button>`);
+  if(t==="centre"){const nb=Object.keys(S.blocked).length;return wrap(`<h2>Safety centre</h2>
+   <div class="card"><b>Your badge</b><div class="small">${verified()?"✓ Verified":S.verify==="none"?"Not verified yet.":"In review."}</div>${verified()?"":`<button class="btn sm" style="margin-top:8px" data-a="go" data-s="verify">${S.verify==="none"?"Get verified":"See status"}</button>`}</div>
+   <button class="opt ${S.womenOnly?"on":""}" data-a="womenOnly" ${S.gender==="Woman"?"":"disabled"}><span class="dot"></span>Only women can see my profile${S.gender==="Woman"?"":" (for women members)"}</button>
+   <button class="opt ${S.discoverable?"on":""}" data-a="discoverable"><span class="dot"></span>Show me in Discover and One on One</button>
+   <div class="card"><b>Blocked</b><div class="small">${nb?nb+" "+(nb===1?"person":"people")+": "+Object.keys(S.blocked).map(id=>esc(P(id).name)).join(", "):"No one yet."}</div></div>
+   <div class="card small"><b style="color:var(--ink)">Meeting someone new</b><br>Meet in a public place or at an event, tell a friend, get yourself there and back. Never send money or share an OTP.</div>
+   <div class="card small"><b style="color:var(--ink)">Help</b><br>Emergency 112 · Women's helpline 181 · Cyber crime 1930</div>
+   <button class="btn o" data-a="closeSheet">Close</button>`)}
+  return "";
+}
+
+/* ---------------- navigation ---------------- */
+function go(k,push=true){if(!R[k])return;if(push&&k!==S.screen)S.hist.push(S.screen);S.screen=k;S.sheet=null;stopRec();render();phone.querySelector(".scr")?.scrollTo?.(0,0)}
+function back(){const k=S.hist.pop()||(S.authed?"home":"landing");S.screen=k;S.sheet=null;stopRec();render()}
+function toast(m){const t=phone.querySelector("#toast");if(!t)return;t.textContent=m;t.classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("on"),2600)}
+function after(fn,m){fn();render();if(m)setTimeout(()=>toast(m),20)}
+function stopRec(){clearInterval(recTimer);recTimer=null;S.rec=0}
+function emailOk(e,errEl){
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)){errEl.textContent="Enter a valid email address.";return false}
+  if(DISPOSABLE.includes(e.split("@")[1].toLowerCase())){errEl.textContent="Please use your own email, not a temporary one.";return false}
+  return true;
+}
+
+const CITY_LL={Delhi:[28.61,77.21],Bengaluru:[12.97,77.59],Mumbai:[19.08,72.88],Pune:[18.52,73.86],Hyderabad:[17.39,78.49],Kolkata:[22.57,88.36],Chennai:[13.08,80.27]};
+function nearestCity(la,lo){let best=null,bd=1e9;for(const [c,[a,b]] of Object.entries(CITY_LL)){const d=Math.hypot(la-a,(lo-b)*Math.cos(la*Math.PI/180))*111;if(d<bd){bd=d;best=c}}return bd<80?best:null}
+function saveBasics(){const g=id=>phone.querySelector("#"+id);if(!g("nm"))return;S.name=g("nm").value;S.from=g("fr").value;S.city=g("ci").value;S.dob=g("dob").value;S.gender=g("gd").value;S.womenOnly=phone.querySelector("input[name=wo]").checked}
+document.addEventListener("change",e=>{if(e.target.id==="ci"&&phone.contains(e.target)&&S.cityGps){saveBasics();S.cityGps=false;render()}if(e.target.id==="ok18"&&e.target.checked){const er=phone.querySelector("#serr");if(er)er.textContent=""}if(e.target.id==="fr"&&phone.contains(e.target)){saveBasics();const sl=STATE_LANGS[S.from];S.langs=[...(sl?[sl[0]]:[]),"English"];render();phone.querySelector("#fr")?.focus()}});
+document.addEventListener("click",e=>{
+  const j=e.target.closest("[data-j]");if(j){go(j.dataset.j);return}
+  const b=e.target.closest("[data-a]");if(!b||!phone.contains(b))return;
+  const a=b.dataset.a,v=b.dataset.v;
+  if(a==="closeSheet"&&e.target!==b&&e.target.closest("[data-stop]"))return;
+  switch(a){
+   case"go":case"tab":go(b.dataset.s);break;
+   case"back":back();break;
+   case"toast":S.sheet=null;render();setTimeout(()=>toast(b.dataset.m),20);break;
+   case"sat":after(()=>S.sat=v);break;
+   case"time":after(()=>{S.time=v;if(v==="new"||v==="year")S.helper=false});break;
+   case"helper":after(()=>S.helper=!S.helper);break;
+   case"helper2":after(()=>S.helper=true,"Thanks! Newcomers will see a Happy to help badge on your profile.");break;
+   case"tog":{const l=S[b.dataset.l];const i=l.indexOf(v);i>=0?l.splice(i,1):l.push(v);render();break}
+   case"set":S[b.dataset.k]=v;render();break;
+   case"recStart":S.rec=30;render();recTimer=setInterval(()=>{S.rec--;const bar=phone.querySelector("#tbar"),tl=phone.querySelector("#tleft");if(bar)bar.style.width=(30-S.rec)/30*100+"%";if(tl)tl.textContent=S.rec;if(S.rec<=0){stopRec();S.verify="voice-pending";render();toast("Time's up. Your intro was sent for review.")}},1000);break;
+   case"recStop":stopRec();after(()=>S.verify="voice-pending","Sent! A volunteer from your state's community will review it.");break;
+   case"pickPillar":S.topPillar=v;S.joined=null;go("communities");break;
+   case"join":S.joined[v]=!S.joined[v];if(!Object.values(S.joined).some(Boolean))S.joined.city=true;render();break;
+   case"finish":S.authed=true;S.hist=[];if(!S.topPillar)S.topPillar=pillarScores()[0].k;go("home",false);break;
+   case"approve":after(()=>S.verify="verified","You're verified! The ✓ badge now shows on your profile.");break;
+   case"dTab":S.dTab=v;render();break;
+   case"dFilter":S.dFilter=v;render();break;
+   case"connect":after(()=>S.connected[v]=true,`Friend request sent. You can chat once ${P(v).name} accepts.`);setTimeout(()=>{if(S.blocked[v]||S.friends[v])return;S.friends[v]=true;delete S.connected[v];render();toast(`${P(v).name} accepted. Their events now show in Meet IRL.`)},5000);break;
+   case"collab":S.sheet={t:"collab",p:v};render();break;
+   case"count":{const idea=S.ideas.find(x=>x.id===v);const m=S.counted[v]?"":`${P(idea.by).name} will see you're in`;after(()=>{S.counted[v]=!S.counted[v];idea.count+=S.counted[v]?1:-1},m);break}
+   case"going":{const m=S.going[v]?"":"You're going! People going too now show first in One on One.";after(()=>S.going[v]=!S.going[v],m);break}
+   case"openEvent":S.event=v;go("event");break;
+   case"sent":after(()=>S.sheet=null,`Sent to ${P(v).name}`);break;
+   case"mTab":S.mTab=v;render();break;
+   case"mFilter":S.mFilter=v;render();break;
+   case"openProduct":S.product=v;go("product");break;
+   case"pass":after(()=>S.passed[v]=true,"Passed. You won't see them for 10 days.");break;
+   case"resetPass":S.passed={};render();break;
+   case"sayhi":if(S.hellos>=helloLimit()){toast(verified()?"That's your 10 hellos for today.":"That's your 3 hellos for today. Verified members get 10.");break}S.hellos++;S.chatWith=v;S.chats[v]=S.chats[v]||[];go("chat");break;
+   case"ice":{const i=phone.querySelector("#msg");if(i){i.value=v;i.focus()}break}
+   case"sheet":S.sheet={t:v,p:b.dataset.p};render();break;
+   case"closeSheet":S.sheet=null;render();break;
+   case"reported":S.sheet=null;render();setTimeout(()=>toast("Report sent. They won't know it was you."),20);break;
+   case"block":{const n=P(v).name;S.blocked[v]=true;delete S.connected[v];S.chats[v]=[];S.sheet=null;
+     if(S.screen==="chat"&&S.chatWith===v){S.hist=[];go("one",false)}else render();setTimeout(()=>toast(`${n} is blocked.`),20);break}
+   case"social":{const ok=phone.querySelector("#ok18");if(!ok||!ok.checked){phone.querySelector("#serr").textContent="Please tick the box above first.";break}S.email=v==="Google"?"anu@gmail.com":"your Facebook email";S.name=S.name||"Anu";go("basics");setTimeout(()=>toast(`Signed in with ${v} (simulated). We only received your name and email.`),20);break}
+   case"socialLogin":S.authed=true;S.hist=[];if(!S.topPillar)S.topPillar=pillarScores()[0].k;ensureJoined();go("home",false);setTimeout(()=>toast(`Welcome back! Logged in with ${v}.`),20);break;
+   case"lang":saveBasics();{const i=S.langs.indexOf(v);i>=0?S.langs.splice(i,1):S.langs.push(v)}render();break;
+   case"openChat":S.chatWith=v;S.chats[v]=S.chats[v]||[];go("chat");break;
+   case"acceptReq":after(()=>S.req[v]="accepted","You're now chatting. Say hello back!");break;
+   case"declineReq":{const n=P(v).name;S.req[v]="declined";S.passed[v]=true;S.hist=S.hist.filter(x=>x!=="chat");S.screen="inbox";render();setTimeout(()=>toast(`Removed. ${n} isn't told and can't message you again.`),20);break}
+   case"locate":saveBasics();
+     if(navigator.geolocation&&window.isSecureContext!==false){S.locating=true;render();
+       navigator.geolocation.getCurrentPosition(pos=>{const c=nearestCity(pos.coords.latitude,pos.coords.longitude);S.locating=false;
+         if(c){S.city=c;S.cityGps=true;render();toast(`Location matched: ${c}. We kept only the city name.`)}else{render();toast("You're not in one of our cities yet. Pick your city from the list.")}},
+         ()=>{S.locating=false;S.sheet={t:"locperm"};render()},{timeout:8000,maximumAge:600000,enableHighAccuracy:false})}
+     else{S.sheet={t:"locperm"};render()}break;
+   case"locAllow":S.sheet=null;S.locating=true;render();setTimeout(()=>{S.locating=false;S.city="Delhi";S.cityGps=true;if(S.screen==="basics")render();toast("Simulated: you're in Delhi. The real app reads your phone's location.")},1300);break;
+   case"locDeny":S.sheet=null;render();setTimeout(()=>toast("No problem. Pick your city from the list."),20);break;
+   case"womenOnly":S.womenOnly=!S.womenOnly;render();break;
+   case"discoverable":S.discoverable=!S.discoverable;render();break;
+  }
+});
+document.addEventListener("input",e=>{
+  for(const id of ["dq","mq"])if(e.target.id===id){S[id]=e.target.value;const pos=e.target.selectionStart;render();const i=phone.querySelector("#"+id);i.focus();i.setSelectionRange(pos,pos)}
+});
+document.addEventListener("submit",e=>{
+  const f=e.target.dataset.f;if(!f)return;e.preventDefault();const d=new FormData(e.target);
+  if(f==="signup"){if(!phone.querySelector("#ok18").checked){phone.querySelector("#serr").textContent="Please tick the box above first.";return}const em=String(d.get("em")).trim();if(!emailOk(em,phone.querySelector("#serr")))return;S.email=em;S.codeMode="signup";go("code")}
+  if(f==="login"){const em=String(d.get("lem")).trim();if(!emailOk(em,phone.querySelector("#lerr")))return;S.email=em;S.codeMode="login";go("code")}
+  if(f==="code"){if(!/^\d{6}$/.test(String(d.get("otp")))){toast("Enter the 6 digits from the email");return}
+    if(S.codeMode==="login"){S.authed=true;S.hist=[];if(!S.topPillar)S.topPillar=pillarScores()[0].k;ensureJoined();go("home",false)}else go("basics")}
+  if(f==="basics"){
+    S.name=String(d.get("nm")).trim();S.from=String(d.get("fr"));S.city=String(d.get("ci"));S.dob=String(d.get("dob"));S.gender=String(d.get("gd"));S.womenOnly=d.get("wo")==="on"&&S.gender==="Woman";
+    const err=phone.querySelector("#berr");
+    if(!S.name||!S.from){err.textContent="Add your name and home state to continue.";return}
+    if(!S.dob){err.textContent="Add your birthday. NE Circle is for people aged 18 and over.";return}
+    const bd=new Date(S.dob+"T00:00:00"),n=new Date();let age=n.getFullYear()-bd.getFullYear();if(n<new Date(n.getFullYear(),bd.getMonth(),bd.getDate()))age--;
+    if(age<18){err.textContent="NE Circle is for people aged 18 and over.";return}
+    if(d.get("wo")==="on"&&S.gender!=="Woman"){err.textContent="Women-only visibility is for women members.";return}
+    S.joined=null;go("verify")}
+  if(f==="vouch"){S.vouch=[String(d.get("v1")),String(d.get("v2"))];after(()=>S.verify="vouch-pending","Vouch requests sent. Your badge appears when both confirm.")}
+  if(f==="idea"){let t=String(d.get("it")).trim();if(!t)return;const before=t;t=t.replace(/[^\s@]+@[^\s@]+\.[^\s@]+/g,"[removed]").replace(/\+?\d[\d\s-]{8,}\d/g,"[removed]");
+    S.ideas.unshift({id:"m"+Date.now(),by:"me",text:t,need:[...S.ideaNeed],where:S.ideaWhere,count:0});S.dTab="Ideas";S.hist.pop();S.screen="discover";render();
+    setTimeout(()=>toast(t!==before?"Posted. We removed contact details; people can message you in the app.":"Posted! It's at the top of Discover → Ideas."),20)}
+  if(f==="host"){
+    if(S.hostVis==="Anyone nearby"&&!verified()){toast("Open events need a ✓ Verified badge. Pick My communities, or get verified.");return}
+    const w=String(d.get("hw"));const dt=w?new Date(w):null;const when=dt&&!isNaN(dt)?dt.toLocaleString("en-IN",{weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}).replace(","," ·"):"Date TBC";
+    const review=S.hostVis==="Anyone nearby";
+    S.myEvents.unshift({id:"e"+Date.now(),mine:true,review,title:String(d.get("hn")),place:String(d.get("hp")),when,price:S.hostKind==="Potluck"?"Bring a dish":"Free",cats:["Food"],going:0,host:"you",art:S.hostKind==="Movie night"?"anime":S.hostKind==="Music evening"?"fest":"star",desc:`${S.hostKind} · ${S.hostVis.toLowerCase()} · ${d.get("hc")?"up to "+d.get("hc")+" people":"no limit set"}. Address shared with accepted guests.`});
+    S.hist.pop();S.screen="irl";render();setTimeout(()=>toast(review?"Sent for a quick check. It'll go live soon.":"Posted! It's at the top of Meet IRL."),20)}
+  if(f==="sell"){const ships=S.sellShips==="All of India"?"All of India":`${S.city} only`;const review=!verified();
+    S.myProducts.unshift({id:"m"+Date.now(),mine:true,review,name:String(d.get("sn")),price:Number(d.get("spr")),seller:myName(),place:S.city,origin:"city",ships,art:"jar",made:String(d.get("sm")),vs:verified()});
+    S.mTab="Sell";S.hist.pop();S.screen="made";render();setTimeout(()=>toast(review?"Thanks! New sellers' first listing is checked before it goes live.":"Listed! Buyers can find it now."),20)}
+  if(f==="collab"){const v=S.sheet.p;S.collab[v]=true;S.sheet=null;render();setTimeout(()=>toast(`Collab request sent to ${P(v).name}`),20)}
+  if(f==="msg"){const t=String(d.get("msg")).trim();if(!t)return;const id=S.chatWith;S.chats[id]=S.chats[id]||[];
+    const theyReplied=S.chats[id].some(m=>m[0]==="them");
+    if(/https?:\/\/|www\.|\.com\b/i.test(t)&&!theyReplied){toast("Links can be sent once they've replied.");return}
+    S.chats[id].push(["me",t]);
+    if(/\b(meet|see you|come over|my place|address|tonight|tomorrow|sunday|saturday)\b/i.test(t)&&!S.meetTip[id]){S.meetTip[id]=true;S.chats[id].push(["sys","<b>Planning to meet?</b> Pick a public place or the event itself, tell a friend where you'll be, and get yourself there and back."])}
+    render();
+    const replies=["Haha yes! Where are you from originally?","That sounds great, count me in","Oh nice, I've been missing home food so much","Let's do it. Sunday works for me"];
+    setTimeout(()=>{if(S.screen==="chat"&&S.chatWith===id){S.chats[id].push(["them",replies[S.chats[id].filter(m=>m[0]!=="sys").length%replies.length]]);render()}},1400)}
+});
+window.addEventListener("hashchange",()=>{const k=location.hash.slice(1);if(R[k]&&k!==S.screen)go(k)});
+const start=location.hash.slice(1);
+if(R[start]&&start!=="landing"){ensureJoined();if(!S.topPillar)S.topPillar=pillarScores()[0].k;S.screen=start}
+render();
+}
+</script>
+</body>
+</html>
