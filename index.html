@@ -195,6 +195,7 @@ body.app .phone{margin:16px auto}
 .fallback .fb-card{background:#fff;border:1px solid #e3e6d8;border-radius:16px;padding:14px 16px;margin-top:14px}
 .fallback a.fb-btn{display:block;text-align:center;background:#b4e0a2;color:#163a1e;font-weight:800;text-decoration:none;border-radius:14px;padding:14px;margin-top:10px}
 .fallback a.fb-btn.alt{background:#fff1ad;color:#3b2f02}
+.phone{height:min(790px,calc(100vh - 32px));min-height:540px}
 </style>
 </head>
 <body class="app">
@@ -454,7 +455,7 @@ const R={};
 R.landing=()=>`<div class="scr top land">
   <div class="hero-t"><span class="badge">Now in Delhi</span><h1>NE Circle</h1><p>Your North-East circle in the city.</p></div><div class="hero">${art("valley",190)}</div>
   ${[["disc","valley2","Find people from home"],["irl","fest","Meet them for real"],["one","river","Make a friend, one at a time"],["made","garden","A taste of home"]].map(([k,a,l],i)=>`<div class="pcard" style="animation-delay:${(.3+i*.6).toFixed(1)}s">${art(a,118)}<div class="pcap"><span class="pi">${ICON[k]}</span><span><b>${PILLARS[k].name}</b><br>${l}</span></div></div>`).join("")}
-  <div class="cta"><button class="btn y" data-a="go" data-s="signup">Join NE Circle</button><button class="link" data-a="go" data-s="login">I already have an account</button></div></div>`;
+  </div><div class="cta"><button class="btn y" data-a="go" data-s="signup">Join NE Circle</button><button class="link" data-a="go" data-s="login">I already have an account</button></div>`;
 R.signup=()=>`<div class="scr top">${topRow()}<h1>Join NE Circle</h1>
   <div class="card row privacy"><span class="pi">${ICON.shield}</span><div><b>Your personal details are never shared with anyone.</b><div class="small">Other members only see your first name, age, home state and what you choose to add. Never your email, phone number or where you live.</div></div></div>
   <label class="chk"><input type="checkbox" id="ok18"> <span>I'm 18 or older, I have roots in North-East India, and I agree to the community guidelines.</span></label>

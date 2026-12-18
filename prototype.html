@@ -179,6 +179,7 @@ details.assume summary{cursor:pointer;font-weight:700}
 .btn.loc{margin-top:0;justify-content:flex-start;padding:0 14px}.btn.loc[disabled]{opacity:.7}
 .clip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px}
 @supports not (color:light-dark(#fff,#000)){:root{--bg:#fffbe6;--ink:#1f2a1f;--mut:#566453;--band:#d4eec8;--panel:#fff;--line:#e4e6d6;--y:#ffeb99;--g:#bfe5b0;--gd:#22512c}.logic .safe{background:#f2f9ee;border-color:#cfe6c4}}
+.phone{height:min(790px,calc(100vh - 32px));min-height:540px}
 </style>
 </head>
 <body>
@@ -441,7 +442,7 @@ const R={};
 R.landing=()=>`<div class="scr top land">
   <div class="hero-t"><span class="badge">Now in Delhi</span><h1>NE Circle</h1><p>Your North-East circle in the city.</p></div><div class="hero">${art("valley",190)}</div>
   ${[["disc","valley2","Find people from home"],["irl","fest","Meet them for real"],["one","river","Make a friend, one at a time"],["made","garden","A taste of home"]].map(([k,a,l],i)=>`<div class="pcard" style="animation-delay:${(.3+i*.6).toFixed(1)}s">${art(a,118)}<div class="pcap"><span class="pi">${ICON[k]}</span><span><b>${PILLARS[k].name}</b><br>${l}</span></div></div>`).join("")}
-  <div class="cta"><button class="btn y" data-a="go" data-s="signup">Join NE Circle</button><button class="link" data-a="go" data-s="login">I already have an account</button></div></div>`;
+  </div><div class="cta"><button class="btn y" data-a="go" data-s="signup">Join NE Circle</button><button class="link" data-a="go" data-s="login">I already have an account</button></div>`;
 R.signup=()=>`<div class="scr top">${topRow()}<h1>Join NE Circle</h1>
   <div class="card row privacy"><span class="pi">${ICON.shield}</span><div><b>Your personal details are never shared with anyone.</b><div class="small">Other members only see your first name, age, home state and what you choose to add. Never your email, phone number or where you live.</div></div></div>
   <label class="chk"><input type="checkbox" id="ok18"> <span>I'm 18 or older, I have roots in North-East India, and I agree to the community guidelines.</span></label>
