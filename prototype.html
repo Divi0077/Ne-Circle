@@ -225,6 +225,14 @@ label.btn{display:inline-flex;width:auto;padding:0 16px}
 a.btn{text-decoration:none}.btn.sosbig{background:#d93025;color:#fff}
 .adbox{background:#1f2a1f;color:#fff;border-radius:16px;height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.adbox .small{color:#cfd8c8}
 .empty b{display:block;color:var(--ink)}
+.sech{display:flex;justify-content:space-between;align-items:center;margin-top:18px}.sech h2{font-size:18px;margin:0}.sech .link{padding:8px 0}
+.hrow{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:6px -18px 0;padding:2px 18px 6px;scroll-padding-left:18px}.hrow::-webkit-scrollbar{display:none}
+.mini{flex:0 0 auto;scroll-snap-align:start;display:flex;flex-direction:column;gap:3px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px;cursor:pointer;color:var(--ink);font-size:14px;line-height:1.3}
+.mini b{font-size:14px;margin-top:4px}.mini .art{border-radius:10px}
+.ev-mini{width:200px}.ev-mini .fg{color:var(--gd);font-weight:700}
+.p-mini{width:140px;align-items:center;text-align:center;padding:12px 8px}.p-mini .av.lg{width:64px;height:64px;font-size:22px}
+.j-mini{width:190px;padding:12px}.j-mini .badge{align-self:flex-start}
+.pr-mini{width:140px}.pr-mini .pr{font-weight:800}
 </style>
 </head>
 <body>
@@ -433,6 +441,7 @@ const SCREENS=[
  {k:"saturday",n:"1.6",t:"Free Saturday",grp:"Onboarding"},
  {k:"time",n:"1.6b",t:"Time in city",grp:"Onboarding"},
  {k:"herefor",n:"1.7",t:"Here for",grp:"Onboarding"},
+ {k:"home",n:"2.0",t:"Home",grp:"Pillars"},
  {k:"discover",n:"2.1",t:"Discover: jobs",grp:"Pillars"},
  {k:"post",n:"2.2",t:"Post a job / profile",grp:"Pillars"},
  {k:"irl",n:"2.3",t:"Meet IRL",grp:"Pillars"},
@@ -445,11 +454,11 @@ const SCREENS=[
  {k:"chat",n:"2.10",t:"Chat",grp:"Pillars"},
  {k:"inbox",n:"2.11",t:"Messages",grp:"Pillars"}
 ];
-const TABBED=["discover","irl","made","one"];
+const TABBED=["home","discover","irl","made","one"];
 function topRow(step,total){return `<div class="top-row"><button class="back" data-a="back" aria-label="Back">${ICON.back}</button>${step?`<span class="steps">Step ${step} of ${total}</span>`:""}</div>${step?`<div class="prog">${Array.from({length:total},(_,i)=>`<i class="${i<step?"on":""}"></i>`).join("")}</div>`:""}`}
 function hdr(title,sub){return `<div class="hdr"><div><h1>${title}</h1>${sub?`<div class="small">${sub}</div>`:""}</div><div class="icons"><button class="ib" data-a="go" data-s="inbox" aria-label="Messages">${ICON.chat}${pendingReqs().length?'<span class="bd"></span>':""}</button><button class="sosb" data-a="sheet" data-v="sos" aria-label="SOS emergency">SOS</button></div></div>`}
-function tabs(){const t=[["discover","Discover","job"],["irl","Meet IRL","irl"],["made","Made in NE","made"],["one","One on One","one"]];
-  return `<nav class="tabs t4" aria-label="App tabs">${t.map(([k,l,ic])=>`<button class="${S.screen===k?"on":""}" data-a="go" data-s="${k}" ${S.screen===k?'aria-current="page"':""}><span class="ic">${ICON[ic]}</span>${l}${k==="one"&&pendingReqs().length?'<span class="bd"></span>':""}</button>`).join("")}</nav>`}
+function tabs(){const t=[["home","Home","home"],["discover","Discover","job"],["irl","Meet IRL","irl"],["made","Made in NE","made"],["one","One on One","one"]];
+  return `<nav class="tabs" aria-label="App tabs">${t.map(([k,l,ic])=>`<button class="${S.screen===k?"on":""}" data-a="go" data-s="${k}" ${S.screen===k?'aria-current="page"':""}><span class="ic">${ICON[ic]}</span>${l}${k==="one"&&pendingReqs().length?'<span class="bd"></span>':""}</button>`).join("")}</nav>`}
 const R={};
 
 R.landing=()=>`<div class="scr top land">
@@ -516,6 +525,17 @@ R.herefor=()=>`<div class="scr top">${qHead(nQ())}<h2>What are you here for?</h2
   <div class="chips">${HEREFOR.map(h=>`<button class="chip ${S.herefor.includes(h)?"on":""}" data-a="tog" data-l="herefor" data-v="${h}" aria-pressed="${S.herefor.includes(h)}">${h}</button>`).join("")}</div>
   <div class="q" style="margin-top:18px">AND WHAT ARE YOU INTO?</div><div class="chips" style="margin-top:8px">${INTERESTS.map(h=>`<button class="chip ${S.ints.includes(h)?"on":""}" data-a="tog" data-l="ints" data-v="${h}" aria-pressed="${S.ints.includes(h)}">${h}</button>`).join("")}</div>
   <button class="btn" data-a="finish" ${S.ints.length&&S.herefor.length?"":"disabled"}>Take me in</button></div>`;
+
+/* ---------- Home: a few items from each pillar ---------- */
+R.home=()=>{
+  const sec=(k,title,items)=>items.length?`<div class="sech"><h2>${title}</h2><button class="link" data-a="go" data-s="${PILL[k].tab}">See all</button></div><div class="hrow">${items.join("")}</div>`:"";
+  const evs=EVENTS.filter(e=>e.scope==="ne").sort((a,b)=>friendsGoing(b).length-friendsGoing(a).length).slice(0,4).map(e=>{const f=friendsGoing(e);return `<button class="mini ev-mini" data-a="openEvent" data-v="${e.id}">${art(e.art,96)}<b>${esc(e.title)}</b><span class="small">${esc(e.when)}</span>${f.length?`<span class="small fg">${esc(friendLine(f))}</span>`:""}</button>`});
+  const ppl=oneQueue().slice(0,4).map(x=>`<button class="mini p-mini" data-a="go" data-s="one">${av(x.p,"lg")}<b>${esc(x.p.name)}, ${x.p.age}</b><span class="small">${esc(x.reason)}</span></button>`);
+  const jobs=JOBS.slice(0,4).map(j=>`<button class="mini j-mini" data-a="go" data-s="discover"><span class="badge ${j.kind==="Hiring"?"g":""}">${esc(j.kind)}</span><b>${esc(j.role)}</b><span class="small">${esc(j.org)} · ${esc(j.loc)}</span></button>`);
+  const prods=PRODUCTS.slice(0,5).map(p=>`<button class="mini pr-mini" data-a="openProduct" data-v="${p.id}">${art(p.art,84)}<b>${esc(p.name)}</b><span class="pr">${inr(p.price)}</span></button>`);
+  const S4={irl:sec("irl","Happening near you",evs),one:sec("one","People you might click with",ppl),disc:sec("disc","Jobs and referrals",jobs),made:sec("made","Taste of home",prods)};
+  const order=[S.top||"irl",...["irl","one","disc","made"].filter(k=>k!==(S.top||"irl"))];
+  return `<div class="scr">${hdr("NE Circle",`Hi ${esc(myName())} · ${esc(S.city)}`)}${order.map(k=>S4[k]).join("")}</div>${tabs()}`};
 
 /* ---------- Discover: jobs ---------- */
 R.discover=()=>{
@@ -676,6 +696,7 @@ const L={
  saturday:{what:"Question 1: a free-Saturday scene, one tap.",why:["A concrete scene gets honest answers."],rules:[],safety:[],metric:"Answer mix."},
  time:{what:"How long they've been in the city. Only asked when they live outside their home state.",why:["Someone living back home isn't a migrant, so the question is skipped for them."],rules:["Newcomers get extra weight towards Discover and Meet IRL."],safety:[],metric:"Share of newcomers."},
  herefor:{what:"What they're here for and what they're into. “Take me in” goes straight to their best-fit tab, with no percentage page.",why:["Fewer screens before the app; the scoring still runs, silently."],rules:["Here-for answers weigh most; the Saturday answer and being new add a little."],safety:[],metric:"Day-1 retention by landing tab."},
+ home:{what:"A District-style home: a short row from each pillar (events, people, jobs, products), each with See all. The user's best-fit pillar comes first.",why:["One glance shows everything NE Circle offers, so people find the pillars they didn't pick."],rules:["Onboarding and login skip Home and open the best-fit pillar; Home is one tap away in the tab bar.","Each row shows up to 4 or 5 items; See all opens the full tab."],safety:[],metric:"Taps from Home into each pillar."},
  discover:{what:"Jobs and referrals within the community. Two tabs: Find a job (openings and referral offers) and Hire talent (people looking for work). Location: Delhi, Kolkata, Mumbai, Bangalore, others, remote.",why:["Work is the first thing most people move cities for, and referrals from people from home are the shortest path in."],rules:["Posts expire after 30 days.","No contact details in posts; messages happen in-app."],safety:["A permanent reminder: never pay for a job. “Asked for money or a job fee” is a report reason."],metric:"Referral requests that get a reply; jobs filled."},
  post:{what:"Post that you're looking for work, or post a job or referral.",why:["Short forms get more posts."],rules:["Shows in the other tab, for the other side to see."],safety:["Phone numbers and emails are stripped from posts."],metric:"Posts per week."},
  irl:{what:"A dropdown for their city or “Events in NE”. Four forums: Café hopping, Jam nights, Match day, Back home. The city shows NE events first, then big city festivals. Events friends are going to come first.",why:["Action names say what you'll do, not a genre.","Seeing friends going removes the fear of being first."],rules:["Back home = festivals in the NE, for planning trips home."],safety:["Open events need a verified host and a public venue."],metric:"RSVPs per weekly member."},
@@ -707,7 +728,7 @@ function renderLogic(){const m=SCREENS.find(s=>s.k===S.screen),l=L[S.screen],i=S
   <div class="nav">${pv?`<button data-j="${pv.k}">← ${pv.n} ${pv.t}</button>`:""}${nx?`<button data-j="${nx.k}">${nx.n} ${nx.t} →</button>`:""}</div>`}
 function renderFlow(){flow.innerHTML=["Onboarding","Pillars"].map(g=>`<div class="row"><span class="lab">${g}</span>${SCREENS.filter(s=>s.grp===g).map(s=>`<button class="${S.screen===s.k?"on":""}" data-j="${s.k}"><span class="n">${s.n}</span>${s.t}</button>`).join("")}</div>`).join("")}
 function go(k,push=true){if(!R[k])return;if(push&&k!==S.screen)S.hist.push(S.screen);S.screen=k;S.sheet=null;render();phone.querySelector(".scr")?.scrollTo?.(0,0)}
-function back(){S.screen=S.hist.pop()||(S.authed?"one":"landing");S.sheet=null;render()}
+function back(){S.screen=S.hist.pop()||(S.authed?"home":"landing");S.sheet=null;render()}
 function toast(m){const t=phone.querySelector("#toast");if(!t||!m)return;t.textContent=m;t.classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("on"),2800)}
 const after=(fn,m)=>{fn();render();if(m)setTimeout(()=>toast(m),20)};
 function saveBasics(){const g=id=>phone.querySelector("#"+id);if(!g("nm"))return;S.name=g("nm").value;S.from=g("fr").value;S.city=g("ci").value;S.dob=g("dob").value;S.gender=g("gd").value;const wo=phone.querySelector("input[name=wo]");S.womenOnly=!!(wo&&wo.checked&&S.gender==="Woman")}
