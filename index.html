@@ -236,6 +236,9 @@ a.btn{text-decoration:none}.btn.sosbig{background:#d93025;color:#fff}
 .p-mini{width:140px;align-items:center;text-align:center;padding:12px 8px}.p-mini .av.lg{width:64px;height:64px;font-size:22px}
 .j-mini{width:190px;padding:12px}.j-mini .badge{align-self:flex-start}
 .pr-mini{width:140px}.pr-mini .pr{font-weight:800}
+.die.mid{font-size:30px;line-height:1}
+.dcl{list-style:none;padding:0;margin:16px 0 4px;display:grid;gap:10px;font-size:14.5px}.dcl li{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.card.topic{background:var(--y);border-color:#e8cf6a;text-align:center}.card.topic b{display:block;font-size:17px;margin-top:2px}
 </style>
 </head>
 <body class="app">
@@ -332,6 +335,19 @@ const PRODUCTS=[
  {id:"p9",cat:"Crafts",name:"Bamboo fruit basket",price:550,seller:"Dorjee",place:"Gangtok",ships:"All of India",art:"garden",made:"Sikkim",vs:true}
 ];
 const DAILY=5;
+/* Dice chat: the dice picks the conversation topic */
+const TOPICS=[["⚀","Food you miss from home"],["⚁","Your first week in the city"],["⚂","A song from home"],["⚃","Your favourite festival back home"],["⚄","Would you rather: stay in the city, or move back home?"],["⚅","Wild card: anything goes"]];
+const FOOD={"Assam":"pitha","Meghalaya":"jadoh","Manipur":"eromba","Mizoram":"bai","Nagaland":"smoked pork with akhuni","Sikkim":"gundruk soup","Tripura":"mui borok","Arunachal Pradesh":"thukpa"};
+const FEST={"Assam":"Bihu","Meghalaya":"Christmas","Manipur":"Yaoshang","Mizoram":"Chapchar Kut","Nagaland":"Hornbill","Sikkim":"Losar","Tripura":"Kharchi Puja","Arunachal Pradesh":"Losar"};
+const dcScript=(p,t)=>[
+ [`Okay, ${FOOD[p.state]||"momos"}. No question. What about you?`,"Same energy. Have you found any place here that gets it right?"],
+ ["My first week I got lost in the metro twice and lived on Maggi 😅 Yours?","It gets better, honestly. Took me about a month to feel okay."],
+ [`Right now it's an old ${p.langs[0]} song my mum used to play. Yours?`,"Adding it to my playlist, thank you!"],
+ [`${FEST[p.state]||"Christmas"} back home, no contest. What's yours?`,"I miss the food more than anything during festivals."],
+ ["Move back home eventually, but not yet. You?","Fair. The city has its moments."],
+ ["Wild card: what's one thing people here get wrong about the North-East?","So true. Being asked if I'm “from abroad” never gets old 🙄"]][t];
+const GENERIC=["Haha, yes!","That's so true","Okay, you have to tell me more"];
+const mmss=n=>`${Math.floor(n/60)}:${String(n%60).padStart(2,"0")}`;
 
 /* ================= state ================= */
 const S={screen:"landing",hist:[],authed:false,phone:"",
@@ -341,7 +357,7 @@ const S={screen:"landing",hist:[],authed:false,phone:"",
  dTab:"find",dLoc:"All locations",applied:{},reached:{},myJobs:[],mySeek:[],postMode:"find",
  irlWhere:"city",irlForum:null,going:{},myEvents:[],event:"hornbill",hostKind:"Café hopping",hostVis:"My communities",
  mCat:"All",myProducts:[],product:"p1",sellCat:"Food",sellShips:"All of India",
- seen:0,passed:{},liked:{},blocked:{},friends:{lipi:true,daniel:true,chingkhei:true},rolls:3,dice:"idle",lucky:null,incomingSent:false,likeReplySent:false,
+ seen:0,passed:{},liked:{},blocked:{},friends:{lipi:true,daniel:true,chingkhei:true},rolls:3,dc:{state:"idle",p:null,t:0,left:600,msgs:[],mine:0,sent:0,women:false},incomingSent:false,likeReplySent:false,
  req:{pema:"pending"},
  chats:{pema:[["them","Namaste! Kasto chha?","Hello! How are you?"],["them","I just moved from Gangtok and don't know anyone yet. Want to go to Hornbill Night together?"]],
         daniel:[["them","hey! saw you're into football. we play Sundays at Nehru Park"],["me","Nice, I'm in! What time?"],["them","7 am. come early for chai"]]},
@@ -463,6 +479,7 @@ const SCREENS=[
  {k:"product",n:"2.7",t:"Product",grp:"Pillars"},
  {k:"sell",n:"2.8",t:"Sell",grp:"Pillars"},
  {k:"one",n:"2.9",t:"One on One",grp:"Pillars"},
+ {k:"dice",n:"2.9b",t:"Dice chat",grp:"Pillars"},
  {k:"chat",n:"2.10",t:"Chat",grp:"Pillars"},
  {k:"inbox",n:"2.11",t:"Messages",grp:"Pillars"}
 ];
@@ -637,12 +654,32 @@ const personCard=(p,reason)=>`<div class="card"><div class="photo" style="backgr
   <div class="why" style="margin-top:10px">${esc(reason)}</div><h2 style="margin-top:2px">${esc(p.name)}, ${p.age} ${vb(p.v)}</h2><div class="small">From ${esc(p.from)} · speaks ${esc(p.langs.join(", "))}</div>
   <div style="font-size:14px;margin-top:6px">“${esc(p.bio)}”</div></div>`;
 R.one=()=>{const pr=pendingReqs(),left=Math.max(0,DAILY-S.seen),cur=left?oneQueue()[0]:null;
-  const dice=`<button class="dicebar" data-a="sheet" data-v="dice"><span class="die" aria-hidden="true">⚄</span><span class="grow"><b>Roll the dice</b><br><span class="small">${S.rolls?`${S.rolls} roll${S.rolls>1?"s":""} left today: get a random match`:"No rolls left today. New ones tomorrow."}</span></span></button>`;
+  const dl=S.dc.state==="chat"?"Your dice chat is live. Tap to go back.":S.rolls?`Chat now with someone who also rolled · ${S.rolls} roll${S.rolls>1?"s":""} left`:"No rolls left today. New ones tomorrow.";
+  const dice=`<button class="dicebar" data-a="go" data-s="dice"><span class="die" aria-hidden="true">⚄</span><span class="grow"><b>Dice chat</b><br><span class="small">${dl}</span></span></button>`;
   const reqs=pr.length?`<button class="card row reqb" data-a="go" data-s="inbox"><span class="stack">${pr.slice(0,3).map(id=>av(P(id))).join("")}</span><div class="grow"><b>${pr.length===1?esc(P(pr[0]).name)+" said hi":pr.length+" people said hi"}</b><div class="small">Tap to reply</div></div></button>`:"";
   const note=cur&&!canMessageFirst(cur.p)?`<p class="small" style="text-align:center;margin-top:8px">Women make the first move here. Like her, and if she likes you back, she'll message you.</p>`:"";
   return `<div class="scr">${hdr("One on One")}${dice}${reqs}
-  ${cur?personCard(cur.p,cur.reason)+`<div class="row" style="margin-top:12px">${actionBtns(cur.p)}</div>${note}`:`<div class="card empty"><b>${left?"That's everyone for now.":"That's your "+DAILY+" for today."}</b><p class="small">New profiles tomorrow. Fewer, better matches. Try the dice for a bonus one.</p></div>`}
+  ${cur?personCard(cur.p,cur.reason)+`<div class="row" style="margin-top:12px">${actionBtns(cur.p)}</div>${note}`:`<div class="card empty"><b>${left?"That's everyone for now.":"That's your "+DAILY+" for today."}</b><p class="small">New profiles tomorrow. Fancy a chat right now? Try Dice chat.</p></div>`}
   <p class="small" style="text-align:center;margin-top:8px">${left} of ${DAILY} profiles left today</p></div>${tabs()}`};
+R.dice=()=>{const d=S.dc;
+  if(!verified())return `<div class="scr top">${topRow()}<div style="text-align:center"><div class="die big" aria-hidden="true">⚄</div><h1>Dice chat</h1><p class="sub">Dice chat is for ✓ Verified members, so everyone you meet is real.</p></div><button class="btn" data-a="go" data-s="verify">Take the selfie check</button><p class="small" style="text-align:center;margin-top:8px">It takes about a minute.</p></div>`;
+  if(["idle","searching","empty"].includes(d.state))return `<div class="scr top">${topRow()}<div style="text-align:center"><div class="die big" id="die" aria-hidden="true">⚄</div><h1>Dice chat</h1>
+    <p class="sub">${d.state==="searching"?"Finding someone who's also up for a chat…":"Chat now with someone who also rolled."}</p></div>
+    ${d.state==="searching"?`<div class="timer"><i class="indet"></i></div>`:`
+    ${d.state==="empty"?`<div class="card" style="background:var(--y)"><b>No one's free right now</b><div class="small" style="color:#4b3d05">Your roll wasn't used. Dice hour tonight is the best time.</div></div>`:""}
+    <ul class="dcl"><li><b>Both of you chose this.</b> You only meet people who rolled too.</li><li><b>The dice picks the topic.</b> No awkward “hi… hey…”.</li><li><b>10 minutes, easy exit.</b> Leave any time, no hard feelings.</li></ul>
+    ${myGender()==="Woman"?`<button class="opt ${d.women?"on":""}" data-a="dcWomen" aria-pressed="${d.women}"><span class="dot"></span>Only match me with women</button>`:""}
+    <button class="btn y" data-a="dcRoll" ${S.rolls?"":"disabled"}>${S.rolls?`Roll · ${S.rolls} left today`:"No rolls left today"}</button>
+    <div class="card row"><span class="pi">${ICON.irl}</span><div class="grow"><b>Dice hour: 9–10 pm</b><div class="small">Most people roll then, so you match faster.</div></div><button class="btn sm o" data-a="toast" data-m="We'll remind you at 9 pm.">Remind me</button></div>`}</div>`;
+  const p=P(d.p),[face,topic]=TOPICS[d.t];
+  const msgs=d.msgs.map((m,i)=>`<div class="bub ${m[0]}">${esc(m[1])}${m[2]?`<button class="trl" data-a="tr" data-v="dc-${i}">${S.tr["dc-"+i]?esc(m[2]):"See translation"}</button>`:""}</div>`).join("");
+  const bottom={chat:`<div class="compose"><form data-f="dcmsg"><input id="dcmsg" name="dcmsg" placeholder="Say something about the topic…" autocomplete="off" aria-label="Message"><button class="btn sm">Send</button></form><div class="row" style="margin-top:4px"><button class="link grow" data-a="dcLeave">Leave chat</button><button class="link grow" data-a="dcEnd">Skip to the end (demo)</button></div></div>`,
+   decide:`<div class="compose"><p style="margin:0 0 4px"><b>Time's up!</b> Keep chatting with ${esc(p.name)}?</p><p class="small" style="margin:0 0 10px">${esc(p.name)} only finds out if you both say yes.</p><div class="row"><button class="btn o grow" style="margin:0" data-a="dcChoose" data-v="no">Not this time</button><button class="btn grow" style="margin:0" data-a="dcChoose" data-v="yes">Keep chatting</button></div></div>`,
+   waiting:`<div class="compose"><p class="small" style="margin:0;text-align:center">Waiting for ${esc(p.name)} to decide…</p></div>`,
+   matched:`<div class="compose"><p style="margin:0 0 4px"><b>You both said yes 🎉</b></p><p class="small" style="margin:0 0 10px">Full profiles are unlocked and this chat is saved in Messages.</p><button class="btn" style="margin:0" data-a="dcOpen">Open chat with ${esc(p.name)}</button></div>`,
+   ended:`<div class="compose"><p style="margin:0 0 4px"><b>Chat ended 👋</b></p><p class="small" style="margin:0 0 10px">Thanks for chatting. ${S.rolls?"Roll again?":"New rolls tomorrow."}</p><div class="row"><button class="btn o grow" style="margin:0" data-a="go" data-s="one">Back</button>${S.rolls?`<button class="btn y grow" style="margin:0" data-a="dcAgain">Roll again</button>`:""}</div></div>`}[d.state];
+  return `<div class="scr" style="padding-bottom:${d.state==="chat"?150:170}px"><div class="top-row"><button class="back" data-a="back" aria-label="Back">${ICON.back}</button><span class="die mid" aria-hidden="true">${face}</span><div class="grow"><b>${esc(p.name)}</b> · ${esc(p.state)}<div class="small">${d.state==="chat"?`Dice chat · <b id="dctime">${mmss(d.left)}</b> left`:"Dice chat"}</div></div><button class="ib" data-a="sheet" data-v="person" data-p="${p.id}" aria-label="Report or block">${ICON.more}</button></div>
+  <div class="card topic"><div class="q">THE DICE SAYS</div><b>${esc(topic)}</b></div>${msgs}</div>${bottom}`};
 R.chat=()=>{const p=P(S.chatWith)||P("daniel");const q=reasonFor(p);
   const msgs=S.chats[p.id]||[];const isReq=S.req[p.id]==="pending";const theyWrote=msgs.some(m=>m[0]==="them");
   const opts=["English",...new Set([...p.langs,...S.langs].filter(l=>PHRASES[l]&&l!=="English"))];
@@ -687,10 +724,6 @@ function sheet(){
   if(t==="send"){const fr=PEOPLE.filter(p=>S.friends[p.id]&&visible(p));return wrap(`<h2>Send to a friend</h2>${fr.map(p=>`<button class="opt" data-a="sent" data-v="${p.id}">${av(p)} ${esc(p.name)}</button>`).join("")}<button class="btn o" data-a="closeSheet">Cancel</button>`)}
   if(t==="apply"){const j=[...S.myJobs,...JOBS].find(x=>x.id===arg);return wrap(`<h2>${j.kind==="Hiring"?"Apply":"Ask for a referral"}</h2><p class="small">${esc(j.role)} · ${esc(j.org)}</p><form data-f="apply"><textarea name="am" maxlength="300" placeholder="A few lines about you and why you're a fit" required></textarea><button class="btn">Send</button></form>`)}
   if(t==="locperm")return wrap(`<div class="small" style="font-weight:700">Location isn't available here, so this is simulated.</div><h2>Allow NE Circle to use your location?</h2><p class="small">We turn it into a city name and never keep the exact spot.</p><button class="btn" data-a="locAllow">Allow once</button><button class="btn o" data-a="closeSheet">Don't allow</button>`);
-  if(t==="dice"){
-    if(S.dice==="result"&&S.lucky){const p=P(S.lucky);return wrap(`<div class="q">YOUR LUCKY MATCH</div>${personCard(p,reasonFor(p).reason)}<div class="row" style="margin-top:12px">${actionBtns(p)}</div>`)}
-    return wrap(`<div style="text-align:center"><div class="die big" id="die" aria-hidden="true">${S.dice==="rolling"?"⚀":"⚄"}</div><h2>Roll for a random match</h2><p class="small">Someone outside your usual suggestions. ${S.rolls?`${S.rolls} roll${S.rolls>1?"s":""} left today.`:"That's all 3 rolls for today. New ones tomorrow."}</p>
-      ${S.rolls?`<button class="btn y" data-a="roll" ${S.dice==="rolling"?"disabled":""}>${S.dice==="rolling"?"Rolling…":"Roll"}</button>`:""}<button class="btn o" data-a="closeSheet">Not now</button></div>`)}
   return "";
 }
 
@@ -714,17 +747,27 @@ const L={
  made:{what:"A directory of NE products in categories: Food, Clothes, Crafts. Sell with one button.",why:["Categories make browsing quick."],rules:["Buyers pay sellers directly."],safety:["Verified-seller badge; listings can be reported."],metric:"Messages per listing."},
  product:{what:"Product detail with seller, shipping and a safe-buying tip.",why:[],rules:[],safety:["Never share an OTP; part-payment for first orders."],metric:"View-to-message rate."},
  sell:{what:"List an item with a category, price, state and shipping.",why:["A few fields only."],rules:["No alcohol, wildlife products or medicines."],safety:["New sellers' first listing is reviewed."],metric:"Time to list."},
- one:{what:"5 profiles a day, one at a time. Roll the dice for a random match: 3 rolls a day, no ads. Requests from people who said hi sit at the top.",why:["A daily limit makes each profile count and stops endless swiping.","The dice adds play when someone runs out of profiles or replies."],rules:["Bumble rule: when a woman and a man match, only she can send the first message. A man taps Like; she decides.","Pass hides someone for 10 days."],safety:["••• on every card: report or block. Women-only profiles never show to men."],metric:"Like-to-chat rate; rolls per day."},
+ one:{what:"5 profiles a day, one at a time. Dice chat (2.9b) for a live chat with someone who also rolled. Requests from people who said hi sit at the top.",why:["A daily limit makes each profile count and stops endless swiping.","Dice chat keeps One on One alive when likes go unanswered, without bothering anyone who didn't ask for it."],rules:["Bumble rule: when a woman and a man match, only she can send the first message. A man taps Like; she decides.","Pass hides someone for 10 days."],safety:["••• on every card: report or block. Women-only profiles never show to men."],metric:"Like-to-chat rate."},
+ dice:{what:"Roll to chat live with someone who also rolled in the last few minutes. The dice picks the topic, the chat lasts 10 minutes, and both privately choose whether to keep chatting.",why:["Both people opted in by rolling, so nobody gets unwanted messages and nobody waits for a reply that never comes.","A topic removes the awkward “hi… hey…”.","A private, mutual Keep chatting means a “no” is never shown, so nobody feels rejected."],rules:["3 rolls a day. If nobody is free, the roll isn't used.","Dice hour, 9–10 pm every night, gathers people so matches come fast.","Light profiles during the chat: first name and home state. Full profiles unlock only if both say yes.","Leaving is one tap; the other person sees a neutral “Chat ended”.","Either person can type first here, because both opted in."],safety:["Only ✓ Verified members (selfie checked) can roll.","No links, emails or phone numbers in dice chats.","Women can choose to be matched only with women.","Report or block from the ••• menu; repeated reports pause someone's dice access."],metric:"Share of dice chats where both choose Keep chatting; reports per 100 dice chats; dice hour turnout.",flag:"Matching, the other person and their replies are simulated in this prototype."},
  chat:{what:"Chat with quick phrases in NE languages (Assamese, Nepali, Mizo, Meitei, Khasi, Nagamese, Kokborok and more), and translation for messages in them.",why:["Saying hello in someone's language is the warmest icebreaker there is."],rules:["Requests: Reply or “I don't want this” (silent).","If he can't message first, the chat waits for her."],safety:["Report or block from the ••• menu."],metric:"Chats with 5+ messages.",flag:"Phrases are samples; check each one with native speakers."},
  inbox:{what:"Message requests, then chats.",why:["You decide who gets through."],rules:[],safety:[],metric:"Requests answered within a day."}
 };
 
 /* ================= render & navigation ================= */
 const phone=document.getElementById("phone"),logic=document.getElementById("logic"),flow=document.getElementById("flow");
-let toastTimer=null,holdTimer=null,adTimer=null;
+let toastTimer=null,holdTimer=null,adTimer=null,dcTimer=null;
+function dcSay(txt,tr){if(S.dc.state!=="chat")return;S.dc.msgs.push(["them",txt,tr]);if(S.screen==="dice")render()}
+function dcStart(){
+  const d=S.dc;const pool=PEOPLE.filter(p=>visible(p)&&p.v&&!S.friends[p.id]&&!S.blocked[p.id]&&!S.req[p.id]&&!S.chats[p.id]&&(!d.women||p.g==="W"));
+  if(!pool.length){S.rolls++;d.state="empty";render();return}
+  const p=pool[Math.floor(Math.random()*pool.length)];Object.assign(d,{state:"chat",p:p.id,t:Math.floor(Math.random()*6),left:600,msgs:[],mine:0,sent:0});render();
+  clearInterval(dcTimer);dcTimer=setInterval(()=>{if(S.dc.state!=="chat"){clearInterval(dcTimer);return}S.dc.left--;const el=phone.querySelector("#dctime");if(el)el.textContent=mmss(S.dc.left);if(S.dc.left<=0){clearInterval(dcTimer);S.dc.state="decide";if(S.screen==="dice")render();else toast("Your dice chat has ended.")}},1000);
+  const g=(PHRASES[p.langs[0]]||PHRASES.English)[0];
+  setTimeout(()=>{dcSay(g[1]?g[0]:"Hey!",g[1]||undefined);setTimeout(()=>{S.dc.sent=1;dcSay(dcScript(p,S.dc.t)[0])},900)},1200);
+}
 function render(){
   phone.innerHTML=R[S.screen]()+(S.sheet?sheet():"")+`<div class="toast" id="toast" role="status"></div>`;
-  const sc=phone.querySelector(".scr");if(sc&&S.screen==="chat")sc.scrollTop=sc.scrollHeight;
+  const sc=phone.querySelector(".scr");if(sc&&(S.screen==="chat"||(S.screen==="dice"&&S.dc.p)))sc.scrollTop=sc.scrollHeight;
   if(logic&&!logic.hidden)renderLogic();if(flow&&!flow.hidden)renderFlow();
   if(S.screen==="one"&&!S.incomingSent){S.incomingSent=true;setTimeout(()=>{if(S.blocked.bidisha||S.req.bidisha||S.chats.bidisha)return;S.req.bidisha="pending";S.chats.bidisha=[["them","Nomoskar! Saw you're from Assam too. Bihu plans this January?","Hello! Saw you're from Assam too. Bihu plans this January?"]];render();toast("Bidisha said hi to you.")},4000)}
   if(location.hash.slice(1)!==S.screen){try{history.replaceState(null,"","#"+S.screen)}catch(_){}}
@@ -743,8 +786,6 @@ const after=(fn,m)=>{fn();render();if(m)setTimeout(()=>toast(m),20)};
 function saveBasics(){const g=id=>phone.querySelector("#"+id);if(!g("nm"))return;S.name=g("nm").value;S.from=g("fr").value;S.city=g("ci").value;S.dob=g("dob").value;S.gender=g("gd").value;const wo=phone.querySelector("input[name=wo]");S.womenOnly=!!(wo&&wo.checked&&S.gender==="Woman")}
 const validPhone=v=>/^[6-9]\d{9}$/.test(String(v).replace(/\D/g,"").replace(/^91(?=\d{10}$)/,""));
 function finish(){S.authed=true;S.top=topPillar();S.hist=[];const k=S.top;go(PILL[k].tab,false);setTimeout(()=>toast(`Welcome, ${myName()}! We think you'll like ${PILL[k].name}, so we started you here.`),20)}
-function roll(){S.rolls--;S.dice="rolling";render();const faces="⚀⚁⚂⚃⚄⚅";let n=0;const iv=setInterval(()=>{const d=phone.querySelector("#die");if(d)d.textContent=faces[n++%6]},90);
-  setTimeout(()=>{clearInterval(iv);const pool=PEOPLE.filter(p=>visible(p)&&!S.passed[p.id]&&!S.friends[p.id]&&!S.chats[p.id]&&!S.req[p.id]);S.lucky=pool.length?pool[Math.floor(Math.random()*pool.length)].id:null;S.dice=S.lucky?"result":"idle";render();if(!S.lucky)toast("No new people to roll right now.")},1100)}
 
 document.addEventListener("click",e=>{
   const j=e.target.closest("[data-j]");if(j){go(j.dataset.j);return}
@@ -786,13 +827,19 @@ document.addEventListener("click",e=>{
    case"chatLang":S.chatLang[S.chatWith]=v;render();break;
    case"ice":{const i=phone.querySelector("#msg");if(i){i.value=(i.value?i.value+" ":"")+v;i.focus()}break}
    case"tr":S.tr[v]=!S.tr[v];render();break;
-   case"sheet":S.sheet={t:v,p:b.dataset.p};if(v==="dice"&&S.dice!=="rolling"){S.dice="idle";S.lucky=null}render();break;
+   case"sheet":S.sheet={t:v,p:b.dataset.p};render();break;
    case"closeSheet":S.sheet=null;clearInterval(adTimer);render();break;
    case"reported":S.sheet=null;render();setTimeout(()=>toast("Report sent. It's confidential."),20);break;
-   case"block":{const n=P(v).name;S.blocked[v]=true;delete S.friends[v];delete S.chats[v];S.sheet=null;if(S.screen==="chat"){S.hist=[];S.screen="one"}render();setTimeout(()=>toast(`${n} is blocked.`),20);break}
-   case"roll":roll();break;
+   case"block":{const n=P(v).name;S.blocked[v]=true;if(S.dc.p===v){clearInterval(dcTimer);S.dc.state="idle";S.dc.p=null}delete S.friends[v];delete S.chats[v];S.sheet=null;if(S.screen==="chat"){S.hist=[];S.screen="one"}render();setTimeout(()=>toast(`${n} is blocked.`),20);break}
    case"sosEdit":S.sheet={t:"sos",edit:true};render();break;
    case"sosReset":S.sos.sent=false;S.sheet=null;render();break;
+   case"dcWomen":S.dc.women=!S.dc.women;render();break;
+   case"dcRoll":case"dcAgain":{if(!S.rolls)break;S.rolls--;Object.assign(S.dc,{state:"searching",p:null,msgs:[]});if(S.screen!=="dice")S.hist.push(S.screen);S.screen="dice";render();const faces="⚀⚁⚂⚃⚄⚅";let n=0;const iv=setInterval(()=>{const el=phone.querySelector("#die");if(el)el.textContent=faces[n++%6]},90);setTimeout(()=>{clearInterval(iv);dcStart()},1800);break}
+   case"dcLeave":clearInterval(dcTimer);S.dc.state="ended";render();setTimeout(()=>toast("You left the chat. No hard feelings 👋"),20);break;
+   case"dcEnd":clearInterval(dcTimer);S.dc.left=0;S.dc.state="decide";render();break;
+   case"dcChoose":{S.dc.state="waiting";S.dc.choice=v;render();setTimeout(()=>{const both=v==="yes"&&S.dc.mine>=2;const id=S.dc.p;
+     if(both){S.friends[id]=true;S.chats[id]=S.dc.msgs.map(m=>[m[0],m[1],m[2]]);S.dc.state="matched"}else S.dc.state="ended";if(S.screen==="dice")render()},1500);break}
+   case"dcOpen":S.chatWith=S.dc.p;S.dc.state="idle";S.hist=S.hist.filter(x=>x!=="dice");S.screen="one";go("chat");break;
    case"womenOnly":S.womenOnly=!S.womenOnly;render();break;
    case"discoverable":S.discoverable=!S.discoverable;render();break;
    case"delId":S.idDone="none";render();setTimeout(()=>toast("Your ID has been deleted."),20);break;
@@ -838,6 +885,10 @@ document.addEventListener("submit",e=>{const f=e.target.dataset.f;if(!f)return;e
   if(f==="sos"){const c=[0,1,2,3].map(i=>({name:String(d.get("n"+i)).trim(),phone:String(d.get("p"+i)).trim()})).filter(x=>x.name||x.phone);
     if(!c.length||c.some(x=>!x.name||!validPhone(x.phone))){phone.querySelector("#soserr").textContent="Add at least one contact with a name and a 10-digit mobile number.";return}
     S.sos.contacts=c;S.sheet={t:"sos"};render();setTimeout(()=>toast(`Saved ${c.length} emergency contact${c.length>1?"s":""}.`),20)}
+  if(f==="dcmsg"){const t=String(d.get("dcmsg")).trim();if(!t||S.dc.state!=="chat")return;
+    if(/https?:\/\/|www\.|[^\s@]+@[^\s@]+\.|\d{6,}/i.test(t.replace(/[\s-]/g,""))){toast("Links, emails and numbers aren't allowed in dice chats.");return}
+    S.dc.msgs.push(["me",t]);S.dc.mine++;render();const p=P(S.dc.p),sc=dcScript(p,S.dc.t);
+    setTimeout(()=>{const nx=S.dc.sent<sc.length?sc[S.dc.sent++]:GENERIC[(S.dc.mine-1)%GENERIC.length];dcSay(nx)},1300)}
   if(f==="msg"){const t=String(d.get("msg")).trim();if(!t)return;const id=S.chatWith;S.chats[id]=S.chats[id]||[];
     if(/https?:\/\/|www\./i.test(t)&&!S.chats[id].some(m=>m[0]==="them")){toast("Links can be sent once they've replied.");return}
     S.chats[id].push(["me",t]);if(/\b(meet|see you|address|tonight|tomorrow|sunday|saturday)\b/i.test(t)&&!S.chats[id].some(m=>m[0]==="sys"))S.chats[id].push(["sys","<b>Planning to meet?</b> Pick a public place, tell a friend, and keep SOS handy."]);
@@ -845,7 +896,7 @@ document.addEventListener("submit",e=>{const f=e.target.dataset.f;if(!f)return;e
     setTimeout(()=>{if(S.screen==="chat"&&S.chatWith===id&&S.req[id]!=="pending"){S.chats[id].push(["them",rep[S.chats[id].length%rep.length]]);render()}},1400)}
 });
 window.addEventListener("hashchange",()=>{const k=location.hash.slice(1);if(R[k]&&k!==S.screen)go(k)});
-const start=location.hash.slice(1);if(R[start]&&start!=="landing"){S.screen=start;S.authed=TABBED.includes(start)||["chat","inbox","event","product","post","host","sell"].includes(start)}
+const start=location.hash.slice(1);if(R[start]&&start!=="landing"){S.screen=start;S.authed=TABBED.includes(start)||["dice","chat","inbox","event","product","post","host","sell"].includes(start)}
 render();
 }
 
