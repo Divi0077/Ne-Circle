@@ -341,7 +341,7 @@ const S={screen:"landing",hist:[],authed:false,phone:"",
  dTab:"find",dLoc:"All locations",applied:{},reached:{},myJobs:[],mySeek:[],postMode:"find",
  irlWhere:"city",irlForum:null,going:{},myEvents:[],event:"hornbill",hostKind:"Café hopping",hostVis:"My communities",
  mCat:"All",myProducts:[],product:"p1",sellCat:"Food",sellShips:"All of India",
- seen:0,passed:{},liked:{},blocked:{},friends:{lipi:true,daniel:true,chingkhei:true},rolls:1,dice:"idle",lucky:null,incomingSent:false,likeReplySent:false,
+ seen:0,passed:{},liked:{},blocked:{},friends:{lipi:true,daniel:true,chingkhei:true},rolls:3,dice:"idle",lucky:null,incomingSent:false,likeReplySent:false,
  req:{pema:"pending"},
  chats:{pema:[["them","Namaste! Kasto chha?","Hello! How are you?"],["them","I just moved from Gangtok and don't know anyone yet. Want to go to Hornbill Night together?"]],
         daniel:[["them","hey! saw you're into football. we play Sundays at Nehru Park"],["me","Nice, I'm in! What time?"],["them","7 am. come early for chai"]]},
@@ -637,7 +637,7 @@ const personCard=(p,reason)=>`<div class="card"><div class="photo" style="backgr
   <div class="why" style="margin-top:10px">${esc(reason)}</div><h2 style="margin-top:2px">${esc(p.name)}, ${p.age} ${vb(p.v)}</h2><div class="small">From ${esc(p.from)} · speaks ${esc(p.langs.join(", "))}</div>
   <div style="font-size:14px;margin-top:6px">“${esc(p.bio)}”</div></div>`;
 R.one=()=>{const pr=pendingReqs(),left=Math.max(0,DAILY-S.seen),cur=left?oneQueue()[0]:null;
-  const dice=`<button class="dicebar" data-a="sheet" data-v="dice"><span class="die" aria-hidden="true">⚄</span><span class="grow"><b>Roll the dice</b><br><span class="small">${S.rolls?"1 free roll today: get a random match":"Watch a short ad for a bonus roll"}</span></span></button>`;
+  const dice=`<button class="dicebar" data-a="sheet" data-v="dice"><span class="die" aria-hidden="true">⚄</span><span class="grow"><b>Roll the dice</b><br><span class="small">${S.rolls?`${S.rolls} roll${S.rolls>1?"s":""} left today: get a random match`:"No rolls left today. New ones tomorrow."}</span></span></button>`;
   const reqs=pr.length?`<button class="card row reqb" data-a="go" data-s="inbox"><span class="stack">${pr.slice(0,3).map(id=>av(P(id))).join("")}</span><div class="grow"><b>${pr.length===1?esc(P(pr[0]).name)+" said hi":pr.length+" people said hi"}</b><div class="small">Tap to reply</div></div></button>`:"";
   const note=cur&&!canMessageFirst(cur.p)?`<p class="small" style="text-align:center;margin-top:8px">Women make the first move here. Like her, and if she likes you back, she'll message you.</p>`:"";
   return `<div class="scr">${hdr("One on One")}${dice}${reqs}
@@ -687,11 +687,10 @@ function sheet(){
   if(t==="send"){const fr=PEOPLE.filter(p=>S.friends[p.id]&&visible(p));return wrap(`<h2>Send to a friend</h2>${fr.map(p=>`<button class="opt" data-a="sent" data-v="${p.id}">${av(p)} ${esc(p.name)}</button>`).join("")}<button class="btn o" data-a="closeSheet">Cancel</button>`)}
   if(t==="apply"){const j=[...S.myJobs,...JOBS].find(x=>x.id===arg);return wrap(`<h2>${j.kind==="Hiring"?"Apply":"Ask for a referral"}</h2><p class="small">${esc(j.role)} · ${esc(j.org)}</p><form data-f="apply"><textarea name="am" maxlength="300" placeholder="A few lines about you and why you're a fit" required></textarea><button class="btn">Send</button></form>`)}
   if(t==="locperm")return wrap(`<div class="small" style="font-weight:700">Location isn't available here, so this is simulated.</div><h2>Allow NE Circle to use your location?</h2><p class="small">We turn it into a city name and never keep the exact spot.</p><button class="btn" data-a="locAllow">Allow once</button><button class="btn o" data-a="closeSheet">Don't allow</button>`);
-  if(t==="ad")return wrap(`<div class="adbox"><div class="small">Advertisement</div><b>Your ad here</b><div class="small">Sponsors keep NE Circle free.</div></div><p class="small" style="text-align:center">Bonus roll in <b id="adt">5</b> seconds</p>`);
   if(t==="dice"){
     if(S.dice==="result"&&S.lucky){const p=P(S.lucky);return wrap(`<div class="q">YOUR LUCKY MATCH</div>${personCard(p,reasonFor(p).reason)}<div class="row" style="margin-top:12px">${actionBtns(p)}</div>`)}
-    return wrap(`<div style="text-align:center"><div class="die big" id="die" aria-hidden="true">${S.dice==="rolling"?"⚀":"⚄"}</div><h2>Roll for a random match</h2><p class="small">Someone outside your usual suggestions. ${S.rolls?"You have 1 free roll today.":"Out of free rolls."}</p>
-      ${S.rolls?`<button class="btn y" data-a="roll" ${S.dice==="rolling"?"disabled":""}>${S.dice==="rolling"?"Rolling…":"Roll"}</button>`:`<button class="btn y" data-a="ad">Watch a short ad for a bonus roll</button>`}<button class="btn o" data-a="closeSheet">Not now</button></div>`)}
+    return wrap(`<div style="text-align:center"><div class="die big" id="die" aria-hidden="true">${S.dice==="rolling"?"⚀":"⚄"}</div><h2>Roll for a random match</h2><p class="small">Someone outside your usual suggestions. ${S.rolls?`${S.rolls} roll${S.rolls>1?"s":""} left today.`:"That's all 3 rolls for today. New ones tomorrow."}</p>
+      ${S.rolls?`<button class="btn y" data-a="roll" ${S.dice==="rolling"?"disabled":""}>${S.dice==="rolling"?"Rolling…":"Roll"}</button>`:""}<button class="btn o" data-a="closeSheet">Not now</button></div>`)}
   return "";
 }
 
@@ -715,7 +714,7 @@ const L={
  made:{what:"A directory of NE products in categories: Food, Clothes, Crafts. Sell with one button.",why:["Categories make browsing quick."],rules:["Buyers pay sellers directly."],safety:["Verified-seller badge; listings can be reported."],metric:"Messages per listing."},
  product:{what:"Product detail with seller, shipping and a safe-buying tip.",why:[],rules:[],safety:["Never share an OTP; part-payment for first orders."],metric:"View-to-message rate."},
  sell:{what:"List an item with a category, price, state and shipping.",why:["A few fields only."],rules:["No alcohol, wildlife products or medicines."],safety:["New sellers' first listing is reviewed."],metric:"Time to list."},
- one:{what:"5 profiles a day, one at a time. Roll the dice for a random match: 1 free roll a day, more by watching a short ad. Requests from people who said hi sit at the top.",why:["A daily limit makes each profile count and stops endless swiping.","The dice adds play, and the ad roll is a revenue hook."],rules:["Bumble rule: when a woman and a man match, only she can send the first message. A man taps Like; she decides.","Pass hides someone for 10 days."],safety:["••• on every card: report or block. Women-only profiles never show to men."],metric:"Like-to-chat rate; rolls and ad views per day."},
+ one:{what:"5 profiles a day, one at a time. Roll the dice for a random match: 3 rolls a day, no ads. Requests from people who said hi sit at the top.",why:["A daily limit makes each profile count and stops endless swiping.","The dice adds play when someone runs out of profiles or replies."],rules:["Bumble rule: when a woman and a man match, only she can send the first message. A man taps Like; she decides.","Pass hides someone for 10 days."],safety:["••• on every card: report or block. Women-only profiles never show to men."],metric:"Like-to-chat rate; rolls per day."},
  chat:{what:"Chat with quick phrases in NE languages (Assamese, Nepali, Mizo, Meitei, Khasi, Nagamese, Kokborok and more), and translation for messages in them.",why:["Saying hello in someone's language is the warmest icebreaker there is."],rules:["Requests: Reply or “I don't want this” (silent).","If he can't message first, the chat waits for her."],safety:["Report or block from the ••• menu."],metric:"Chats with 5+ messages.",flag:"Phrases are samples; check each one with native speakers."},
  inbox:{what:"Message requests, then chats.",why:["You decide who gets through."],rules:[],safety:[],metric:"Requests answered within a day."}
 };
@@ -792,7 +791,6 @@ document.addEventListener("click",e=>{
    case"reported":S.sheet=null;render();setTimeout(()=>toast("Report sent. It's confidential."),20);break;
    case"block":{const n=P(v).name;S.blocked[v]=true;delete S.friends[v];delete S.chats[v];S.sheet=null;if(S.screen==="chat"){S.hist=[];S.screen="one"}render();setTimeout(()=>toast(`${n} is blocked.`),20);break}
    case"roll":roll();break;
-   case"ad":{S.sheet={t:"ad"};render();let n=5;adTimer=setInterval(()=>{n--;const el=phone.querySelector("#adt");if(el)el.textContent=n;if(n<=0){clearInterval(adTimer);S.rolls++;S.sheet={t:"dice"};S.dice="idle";render();roll()}},1000);break}
    case"sosEdit":S.sheet={t:"sos",edit:true};render();break;
    case"sosReset":S.sos.sent=false;S.sheet=null;render();break;
    case"womenOnly":S.womenOnly=!S.womenOnly;render();break;
