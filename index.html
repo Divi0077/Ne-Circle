@@ -272,7 +272,7 @@ const HEREFOR=["Find a job","Hire or refer someone","Go to events","Make friends
 const INTERESTS=["Music","Football","Anime","Treks","Food","Thrift","Photography","Gaming","Fitness","Dance"];
 const REPORT_REASONS=["Fake profile or not from the NE","Harassment or unwanted messages","Asked for money or a job fee","Racist or abusive language","Looks under 18","Something else"];
 const COLORS=["#cdebc1","#ffe27a","#f6d3b8","#c9def5","#e7d6f2","#d8ecd0","#ffd9d0","#d4e9e2","#fff1ad"];
-const PILL={disc:{name:"Discover",tab:"discover",line:"Jobs and referrals from people from home"},irl:{name:"Meet IRL",tab:"irl",line:"Café hops, jam nights, match days"},one:{name:"One on One",tab:"one",line:"Make a friend, one at a time"},made:{name:"Made in NE",tab:"made",line:"A taste of home"}};
+const PILL={disc:{name:"Discover",tab:"discover",line:"Jobs from people from home"},irl:{name:"Meet IRL",tab:"irl",line:"Café hops, jam nights, match days"},one:{name:"One on One",tab:"one",line:"Make a friend, one at a time"},made:{name:"Made in NE",tab:"made",line:"A taste of home"}};
 const PEOPLE=[
  {id:"lipi",name:"Lipi",g:"W",age:26,from:"Shillong",state:"Meghalaya",langs:["Khasi","English"],bio:"Illustrator. Will take you to the best momo place you've never heard of.",ints:["Anime","Photography","Thrift"],events:["cafecrawl","openmic"],col:0,v:true},
  {id:"tenzin",name:"Tenzin",g:"M",age:27,from:"Tawang",state:"Arunachal Pradesh",langs:["Monpa","Hindi"],bio:"Weekend street photographer. Up for photo walks.",ints:["Photography","Treks"],events:["hornbill","bihu"],col:3,v:true},
@@ -288,21 +288,13 @@ const PEOPLE=[
  {id:"nima",name:"Nima",g:"M",age:25,from:"Namchi",state:"Sikkim",langs:["Nepali","Bhutia"],bio:"Trekker and amateur chef. Momos on request.",ints:["Treks","Food","Fitness"],events:["football","losar"],col:5,v:false}
 ];
 const JOBS=[
- {id:"j1",kind:"Can refer",role:"Content writer",org:"Digital media startup",loc:"Delhi",by:"Aren, Kohima",v:true,note:"Can refer two people. Good written English, any degree."},
- {id:"j2",kind:"Hiring",role:"Front-desk associate",org:"Boutique hotel",loc:"Delhi",by:"Rohan, Kokrajhar",v:true,note:"English and Hindi. Freshers welcome."},
- {id:"j3",kind:"Can refer",role:"Customer support (voice)",org:"Tech company",loc:"Bangalore",by:"Chingkhei, Imphal",v:true,note:"Night shifts, cab provided."},
- {id:"j4",kind:"Hiring",role:"Freelance illustrator",org:"Indie comic project",loc:"Remote (virtual)",by:"Lipi, Shillong",v:true,note:"Paid per page. Share a portfolio."},
- {id:"j5",kind:"Can refer",role:"Teaching assistant",org:"Private school",loc:"Kolkata",by:"Bidisha, Jorhat",v:true,note:"B.Ed preferred."},
- {id:"j6",kind:"Hiring",role:"Barista",org:"NE café opening in Bandra",loc:"Mumbai",by:"Hill Kitchen",v:false,note:"Training given."},
- {id:"j7",kind:"Can refer",role:"Field sales executive",org:"FMCG distributor",loc:"Others",by:"Tenzin, Tawang",v:true,note:"Guwahati and Shillong territory."}
-];
-const SEEKERS=[
- {id:"s1",who:"pema",role:"Accounts or finance roles",exp:"Fresher, B.Com",loc:"Delhi",note:"Tally and Excel. Can start now."},
- {id:"s2",who:"riya",role:"Part-time graphic design",exp:"Master's student",loc:"Remote (virtual)",note:"Posters and social media. Figma and Canva."},
- {id:"s3",who:"daniel",role:"Football coach or fitness trainer",exp:"3 years coaching",loc:"Delhi",note:"Coached a school team."},
- {id:"s4",who:"tenzin",role:"Event and product photographer",exp:"5 years freelance",loc:"Mumbai",note:"Portfolio on request."},
- {id:"s5",who:"bidisha",role:"Research or content roles",exp:"2 years, NGO sector",loc:"Kolkata",note:"Assamese, Bengali, English, Hindi."},
- {id:"s6",who:"chingkhei",role:"Customer success",exp:"1 year",loc:"Bangalore",note:"Open to night shifts."}
+ {id:"j1",type:"Full-time",role:"Content writer",org:"Digital media startup",loc:"Delhi",by:"Aren, Kohima",v:true,note:"Good written English, any degree."},
+ {id:"j2",type:"Full-time",role:"Front-desk associate",org:"Boutique hotel",loc:"Delhi",by:"Rohan, Kokrajhar",v:true,note:"English and Hindi. Freshers welcome."},
+ {id:"j3",type:"Full-time",role:"Customer support (voice)",org:"Tech company",loc:"Bangalore",by:"Chingkhei, Imphal",v:true,note:"Night shifts, cab provided."},
+ {id:"j4",type:"Freelance",role:"Freelance illustrator",org:"Indie comic project",loc:"Remote (virtual)",by:"Lipi, Shillong",v:true,note:"Paid per page. Share a portfolio."},
+ {id:"j5",type:"Part-time",role:"Teaching assistant",org:"Private school",loc:"Kolkata",by:"Bidisha, Jorhat",v:true,note:"B.Ed preferred."},
+ {id:"j6",type:"Full-time",role:"Barista",org:"NE café opening in Bandra",loc:"Mumbai",by:"Hill Kitchen",v:false,note:"Training given."},
+ {id:"j7",type:"Full-time",role:"Field sales executive",org:"FMCG distributor",loc:"Others",by:"Tenzin, Tawang",v:true,note:"Guwahati and Shillong territory."}
 ];
 const JOB_LOCS=["All locations","Delhi","Kolkata","Mumbai","Bangalore","Others","Remote (virtual)"];
 const FORUMS=[["cafe","Café hopping"],["jam","Jam nights"],["match","Match day"]];
@@ -354,7 +346,7 @@ const S={screen:"landing",hist:[],authed:false,phone:"",
  name:"",from:"",city:"Delhi",cityGps:false,locating:false,dob:"",gender:"",womenOnly:false,discoverable:true,langs:["Assamese","English"],
  photos:[null,null,null,null],selfie:"none",idType:"Aadhaar (masked)",idDone:"none",
  sat:"cafe",time:"new",herefor:["Make friends","Go to events","Find a job"],ints:["Music","Food","Football"],top:null,
- dTab:"find",dLoc:"All locations",applied:{},reached:{},myJobs:[],mySeek:[],postMode:"find",
+ dTab:"find",dLoc:"All locations",reached:{},myJobs:[],postType:"Full-time",
  irlWhere:"city",irlForum:null,going:{},myEvents:[],event:"hornbill",hostKind:"Café hopping",hostVis:"My communities",
  mCat:"All",myProducts:[],product:"p1",sellCat:"Food",sellShips:"All of India",
  seen:0,passed:{},liked:{},blocked:{},friends:{lipi:true,daniel:true,chingkhei:true},rolls:3,dc:{state:"idle",p:null,t:0,left:600,msgs:[],mine:0,sent:0,women:false},incomingSent:false,likeReplySent:false,
@@ -471,7 +463,7 @@ const SCREENS=[
  {k:"herefor",n:"1.7",t:"Here for",grp:"Onboarding"},
  {k:"home",n:"2.0",t:"Home",grp:"Pillars"},
  {k:"discover",n:"2.1",t:"Discover: jobs",grp:"Pillars"},
- {k:"post",n:"2.2",t:"Post a job / profile",grp:"Pillars"},
+ {k:"post",n:"2.2",t:"Post a job",grp:"Pillars"},
  {k:"irl",n:"2.3",t:"Meet IRL",grp:"Pillars"},
  {k:"event",n:"2.4",t:"Event",grp:"Pillars"},
  {k:"host",n:"2.5",t:"Host",grp:"Pillars"},
@@ -528,17 +520,17 @@ R.basics=()=>`<div class="scr top">${topRow(1,3)}<h1>The basics</h1>
 
 R.verify=()=>{const n=S.photos.filter(Boolean).length;
   const slot=(p,i)=>`<label class="slot ${p?"has":""}">${p?(p==="sample"?art(["valley","river","garden","fest"][i],120):`<img src="${p}" alt="Your photo ${i+1}">`):`${ICON.photo}<span>Add</span>`}<input type="file" accept="image/*" data-photo="${i}" hidden></label>`;
-  return `<div class="scr top">${topRow(2,3)}<h1>Show us it's you</h1><p class="sub">Three quick steps. This is how everyone here stays real.</p>
+  return `<div class="scr top">${S.authed?topRow():topRow(2,3)}<h1>Show us it's you</h1><p class="sub">Three quick steps. This is how everyone here stays real.</p>
   <div class="card vstep"><div class="row"><span class="pi">${ICON.photo}</span><div class="grow"><b>Add 4 photos</b><div class="small">${n} of 4 added. Clear photos of you.</div></div>${n===4?`<span class="done">${ICON.check}</span>`:""}</div>
    <div class="slots">${S.photos.map(slot).join("")}</div>${n<4?`<button class="link" style="padding:6px 0" data-a="samplePhotos">Use sample photos (demo)</button>`:""}</div>
-  <div class="card vstep ${n<4?"dim":""}"><div class="row"><span class="pi">${ICON.selfie}</span><div class="grow"><b>Take a selfie</b><div class="small">${S.selfie==="done"?"Matches your photos. You're verified!":S.selfie==="checking"?"Checking it matches your photos…":"We check it matches your photos, like Bumble does."}</div></div>${S.selfie==="done"?`<span class="done">${ICON.check}</span>`:""}</div>
-   ${S.selfie==="none"?`<label class="btn sm ${n<4?"o":""}" style="margin-top:10px">Open camera<input type="file" accept="image/*" capture="user" id="selfie" hidden ${n<4?"disabled":""}></label>`:S.selfie==="checking"?`<div class="timer"><i class="indet"></i></div>`:""}</div>
+  <div class="card vstep ${n<4?"dim":""}"><div class="row"><span class="pi">${ICON.selfie}</span><div class="grow"><b>Take a selfie</b><div class="small">${S.selfie==="done"?"Matches your photos. You're verified!":S.selfie==="checking"?"Checking it matches your photos…":"We check it matches your photos."}</div></div>${S.selfie==="done"?`<span class="done">${ICON.check}</span>`:""}</div>
+   ${S.selfie==="none"?`<button class="btn sm ${n<4?"o":""}" style="margin-top:10px" data-a="selfie" ${n<4?"disabled":""}>Open camera</button>`:S.selfie==="checking"?`<div class="timer"><i class="indet"></i></div>`:""}</div>
   <div class="card vstep"><div class="row"><span class="pi">${ICON.id}</span><div class="grow"><b>Upload an official ID</b><div class="small">${S.idDone==="review"?"Locked in ✓ Checking it now. Deleted in 30 days.":"Aadhaar (masked), PAN, passport, driving licence, voter ID or college ID."}</div></div>${S.idDone==="review"?`<span class="done">${ICON.check}</span>`:""}</div>
    ${S.idDone==="review"?"":`<div class="pledge"><b>Your ID stays yours 🔒</b><div>We check it, then delete it in 30 days. Never shared, never sold. Pinky promise 🤞</div></div>
    <select id="idType" aria-label="Type of ID" style="margin-top:10px">${["Aadhaar (masked)","PAN card","Passport","Driving licence","Voter ID","College or work ID"].map(t=>`<option ${S.idType===t?"selected":""}>${t}</option>`).join("")}</select>
    ${S.idType==="Aadhaar (masked)"?`<div class="small" style="margin-top:6px">Masked Aadhaar shows only the last 4 digits. Download it from the UIDAI website.</div>`:""}
    <label class="btn sm o" style="margin-top:10px">Upload ${esc(S.idType.replace(" (masked)",""))}<input type="file" accept="image/*,application/pdf" id="idfile" hidden></label>`}</div>
-  <button class="btn" data-a="verifyNext" ${n<4?"disabled":""}>Next</button>
+  <button class="btn" data-a="verifyNext" ${n<4?"disabled":""}>${S.authed?(S.hist[S.hist.length-1]==="dice"?"Back to Dice chat":"Done"):"Next"}</button>
   <p class="small" style="text-align:center;margin-top:6px">${n<4?"Add 4 photos to continue.":verified()?"":"You can finish the selfie and ID later."}</p></div>`};
 
 const qHead=i=>`${topRow(3,3)}<div class="q">QUESTION ${i} OF ${nQ()}</div>`;
@@ -558,44 +550,43 @@ R.home=()=>{
   const sec=(k,title,items)=>items.length?`<div class="sech"><h2>${title}</h2><button class="link" data-a="go" data-s="${PILL[k].tab}">See all</button></div><div class="hrow">${items.join("")}</div>`:"";
   const evs=EVENTS.filter(e=>e.scope==="ne").sort((a,b)=>friendsGoing(b).length-friendsGoing(a).length).slice(0,4).map(e=>{const f=friendsGoing(e);return `<button class="mini ev-mini" data-a="openEvent" data-v="${e.id}">${art(e.art,96)}<b>${esc(e.title)}</b><span class="small">${esc(e.when)}</span>${f.length?`<span class="small fg">${esc(friendLine(f))}</span>`:""}</button>`});
   const ppl=oneQueue().slice(0,4).map(x=>`<button class="mini p-mini" data-a="go" data-s="one">${av(x.p,"lg")}<b>${esc(x.p.name)}, ${x.p.age}</b><span class="small">${esc(x.reason)}</span></button>`);
-  const jobs=JOBS.slice(0,4).map(j=>`<button class="mini j-mini" data-a="go" data-s="discover"><span class="badge ${j.kind==="Hiring"?"g":""}">${esc(j.kind)}</span><b>${esc(j.role)}</b><span class="small">${esc(j.org)} · ${esc(j.loc)}</span></button>`);
+  const jobs=JOBS.slice(0,4).map(j=>`<button class="mini j-mini" data-a="go" data-s="discover"><span class="badge g">${esc(j.type)}</span><b>${esc(j.role)}</b><span class="small">${esc(j.org)} · ${esc(j.loc)}</span></button>`);
   const prods=PRODUCTS.slice(0,5).map(p=>`<button class="mini pr-mini" data-a="openProduct" data-v="${p.id}">${art(p.art,84)}<b>${esc(p.name)}</b><span class="pr">${inr(p.price)}</span></button>`);
-  const S4={irl:sec("irl","Happening near you",evs),one:sec("one","People you might click with",ppl),disc:sec("disc","Jobs and referrals",jobs),made:sec("made","Taste of home",prods)};
+  const S4={irl:sec("irl","Happening near you",evs),one:sec("one","People you might click with",ppl),disc:sec("disc","Jobs near you",jobs),made:sec("made","Taste of home",prods)};
   const order=[S.top||"irl",...["irl","one","disc","made"].filter(k=>k!==(S.top||"irl"))];
   return `<div class="scr">${hdr("NE Circle",`Hi ${esc(myName())} · ${esc(S.city)}`)}${order.map(k=>S4[k]).join("")}</div>${tabs()}`};
 
 /* ---------- Discover: jobs ---------- */
 R.discover=()=>{
   const loc=x=>S.dLoc==="All locations"||x.loc===S.dLoc;
+  const jobCard=j=>`<div class="card"><div class="row"><span class="badge g">${esc(j.type)}</span><span class="small grow">${esc(j.loc)}</span>${j.mine?'<span class="badge">Yours</span>':""}</div>
+      <b style="display:block;font-size:16px;margin-top:6px">${esc(j.role)}</b><div class="small">${esc(j.org)}${j.pay?" · "+esc(j.pay):""}</div>${j.note?`<p style="margin:6px 0;font-size:14px">${esc(j.note)}</p>`:""}
+      ${j.mine?`<div class="small" style="margin-top:6px">Live in Find a job. People who reach out show up in Messages.</div>`:`<div class="small">Posted by ${esc(j.by)} ${vb(j.v)}</div>
+      <button class="btn sm ${S.reached[j.id]?"o":""}" style="margin-top:10px" data-a="reach" data-v="${j.id}" ${S.reached[j.id]?"disabled":""}>${S.reached[j.id]?"Message sent":"Reach out"}</button>`}</div>`;
   let body;
   if(S.dTab==="find"){
     const list=[...S.myJobs,...JOBS].filter(loc);
-    body=list.length?list.map(j=>`<div class="card"><div class="row"><span class="badge ${j.kind==="Hiring"?"g":""}">${esc(j.kind)}</span><span class="small grow">${esc(j.loc)}</span>${j.mine?'<span class="badge g">Yours</span>':""}</div>
-      <b style="display:block;font-size:16px;margin-top:6px">${esc(j.role)}</b><div class="small">${esc(j.org)}</div><p style="margin:6px 0;font-size:14px">${esc(j.note)}</p>
-      <div class="small">Posted by ${esc(j.by)} ${j.mine?"":vb(j.v)}</div>
-      ${j.mine?"":`<button class="btn sm ${S.applied[j.id]?"o":""}" style="margin-top:10px" data-a="sheet" data-v="apply" data-p="${j.id}" ${S.applied[j.id]?"disabled":""}>${S.applied[j.id]?"Sent":j.kind==="Hiring"?"Apply":"Ask for a referral"}</button>`}</div>`).join(""):`<div class="empty">No openings in ${esc(S.dLoc)} yet.</div>`;
+    body=`<label class="f" for="dLoc" style="margin-top:0">Location</label><select id="dLoc">${JOB_LOCS.map(l=>`<option ${S.dLoc===l?"selected":""}>${l}</option>`).join("")}</select>
+    <p class="small warn">Never pay anyone to get a job. If someone asks, report them.</p>
+    ${list.length?list.map(jobCard).join(""):`<div class="empty">No openings in ${esc(S.dLoc)} yet.</div>`}`;
   }else{
-    const list=[...S.mySeek,...SEEKERS].filter(loc);
-    body=list.length?list.map(s=>{const p=s.mine?{name:myName(),col:1,from:"",v:verified()}:P(s.who);return `<div class="card"><div class="row">${av(p)}<div class="grow"><b>${esc(p.name)}</b> ${s.mine?'<span class="badge g">Yours</span>':vb(p.v)}<div class="small">${esc(s.exp)} · ${esc(s.loc)}</div></div></div>
-      <b style="display:block;margin-top:8px">${esc(s.role)}</b><p style="margin:4px 0 0;font-size:14px">${esc(s.note)}</p>
-      ${s.mine?"":`<button class="btn sm ${S.reached[s.id]?"o":""}" style="margin-top:10px" data-a="reach" data-v="${s.id}" ${S.reached[s.id]?"disabled":""}>${S.reached[s.id]?"Message sent":"Reach out"}</button>`}</div>`}).join(""):`<div class="empty">No one looking in ${esc(S.dLoc)} yet.</div>`;
+    body=S.myJobs.length?`<div class="q" style="margin-top:4px">YOUR JOB POSTS</div>${S.myJobs.map(jobCard).join("")}`
+      :`<div class="empty">${art("valley2",110)}<p><b>Hiring? Post a job.</b></p><p class="small">People from home who are looking for work will see it in Find a job and reach out to you.</p></div>`;
   }
-  return `<div class="scr">${hdr("Discover","Jobs and referrals from people from home")}
-  <div class="segbar two" role="tablist"><button role="tab" aria-selected="${S.dTab==="find"}" class="${S.dTab==="find"?"on":""}" data-a="dTab" data-v="find">Find a job<small>openings and referrals</small></button><button role="tab" aria-selected="${S.dTab==="hire"}" class="${S.dTab==="hire"?"on":""}" data-a="dTab" data-v="hire">Hire talent<small>people looking for work</small></button></div>
-  <label class="f" for="dLoc" style="margin-top:0">Location</label><select id="dLoc">${JOB_LOCS.map(l=>`<option ${S.dLoc===l?"selected":""}>${l}</option>`).join("")}</select>
-  <p class="small warn">Never pay anyone to get a job. If someone asks, report them.</p>
+  return `<div class="scr">${hdr("Discover","Jobs from people from home")}
+  <div class="segbar two" role="tablist"><button role="tab" aria-selected="${S.dTab==="find"}" class="${S.dTab==="find"?"on":""}" data-a="dTab" data-v="find">Find a job<small>openings near you</small></button><button role="tab" aria-selected="${S.dTab==="hire"}" class="${S.dTab==="hire"?"on":""}" data-a="dTab" data-v="hire">Hire talent<small>post a job</small></button></div>
   ${body}</div>
-  <button class="fab" data-a="post" data-v="${S.dTab}">${S.dTab==="find"?"+ I'm looking for work":"+ Post a job"}</button>${tabs()}`};
-R.post=()=>{const seek=S.postMode==="find";
-  return `<div class="scr top">${topRow()}<h1>${seek?"I'm looking for work":"Post a job or referral"}</h1><p class="sub">${seek?"People who are hiring or can refer will see this.":"People looking for work will see this."}</p>
+  ${S.dTab==="hire"?`<button class="fab" data-a="go" data-s="post">+ Post a job</button>`:""}${tabs()}`};
+R.post=()=>`<div class="scr top">${topRow()}<h1>Post a job</h1><p class="sub">People from home who are looking for work will see it and reach out.</p>
   <form data-f="post">
-  ${seek?"":`<label class="f">Type</label><div class="chips">${["Hiring","Can refer"].map(k=>`<button type="button" class="chip ${(S.postKind||"Hiring")===k?"on":""}" data-a="set" data-k="postKind" data-v="${k}">${k}</button>`).join("")}</div>`}
-  <label class="f" for="pr">${seek?"What kind of role?":"Role"}</label><input id="pr" name="pr" maxlength="60" placeholder="${seek?"e.g. Customer support, design, accounts":"e.g. Content writer"}" required>
-  ${seek?`<label class="f" for="px">Experience</label><input id="px" name="px" maxlength="40" placeholder="e.g. Fresher, B.Com">`:`<label class="f" for="po">Company or team</label><input id="po" name="po" maxlength="60" placeholder="e.g. Tech startup">`}
+  <label class="f">Job type</label><div class="chips">${["Full-time","Part-time","Freelance","Internship"].map(k=>`<button type="button" class="chip ${S.postType===k?"on":""}" data-a="set" data-k="postType" data-v="${k}">${k}</button>`).join("")}</div>
+  <label class="f" for="pr">Role</label><input id="pr" name="pr" maxlength="60" placeholder="e.g. Content writer" required>
+  <label class="f" for="po">Company or team</label><input id="po" name="po" maxlength="60" placeholder="e.g. Tech startup" required>
   <label class="f" for="pl">Location</label><select id="pl" name="pl">${JOB_LOCS.slice(1).map(l=>`<option ${l===S.city?"selected":""}>${l}</option>`).join("")}</select>
-  <label class="f" for="pn">A line about it</label><input id="pn" name="pn" maxlength="120" placeholder="${seek?"Skills, when you can start":"Who you're looking for"}">
+  <label class="f" for="pp">Pay <span class="small">(optional)</span></label><input id="pp" name="pp" maxlength="40" placeholder="e.g. ₹25,000 a month">
+  <label class="f" for="pn">About the job</label><input id="pn" name="pn" maxlength="120" placeholder="Who you're looking for">
   <p class="small">Don't add phone numbers or emails. People message you in the app.</p>
-  <button class="btn">Post</button></form></div>`};
+  <button class="btn">Post job</button></form></div>`;
 
 /* ---------- Meet IRL ---------- */
 R.irl=()=>{
@@ -722,7 +713,6 @@ function sheet(){
   if(t==="person"){const p=P(arg);return wrap(`<h2>${esc(p.name)}</h2><button class="opt" data-a="sheet" data-v="report" data-p="${esc(p.name)}">Report ${esc(p.name)}</button><button class="opt" data-a="block" data-v="${p.id}">Block ${esc(p.name)}</button><p class="small">Blocking is silent. They won't see you anywhere, and any chat is removed.</p><button class="btn o" data-a="closeSheet">Cancel</button>`)}
   if(t==="report")return wrap(`<h2>Report ${esc(arg)}</h2><p class="small">Reports are confidential.</p>${REPORT_REASONS.map(r=>`<button class="opt" data-a="reported">${esc(r)}</button>`).join("")}<button class="btn o" data-a="closeSheet">Cancel</button>`);
   if(t==="send"){const fr=PEOPLE.filter(p=>S.friends[p.id]&&visible(p));return wrap(`<h2>Send to a friend</h2>${fr.map(p=>`<button class="opt" data-a="sent" data-v="${p.id}">${av(p)} ${esc(p.name)}</button>`).join("")}<button class="btn o" data-a="closeSheet">Cancel</button>`)}
-  if(t==="apply"){const j=[...S.myJobs,...JOBS].find(x=>x.id===arg);return wrap(`<h2>${j.kind==="Hiring"?"Apply":"Ask for a referral"}</h2><p class="small">${esc(j.role)} · ${esc(j.org)}</p><form data-f="apply"><textarea name="am" maxlength="300" placeholder="A few lines about you and why you're a fit" required></textarea><button class="btn">Send</button></form>`)}
   if(t==="locperm")return wrap(`<div class="small" style="font-weight:700">Location isn't available here, so this is simulated.</div><h2>Allow NE Circle to use your location?</h2><p class="small">We turn it into a city name and never keep the exact spot.</p><button class="btn" data-a="locAllow">Allow once</button><button class="btn o" data-a="closeSheet">Don't allow</button>`);
   return "";
 }
@@ -739,8 +729,8 @@ const L={
  time:{what:"How long they've been in the city. Only asked when they live outside their home state.",why:["Someone living back home isn't a migrant, so the question is skipped for them."],rules:["Newcomers get extra weight towards Discover and Meet IRL."],safety:[],metric:"Share of newcomers."},
  herefor:{what:"What they're here for and what they're into. “Take me in” goes straight to their best-fit tab, with no percentage page.",why:["Fewer screens before the app; the scoring still runs, silently."],rules:["Here-for answers weigh most; the Saturday answer and being new add a little."],safety:[],metric:"Day-1 retention by landing tab."},
  home:{what:"A District-style home: a short row from each pillar (events, people, jobs, products), each with See all. The user's best-fit pillar comes first.",why:["One glance shows everything NE Circle offers, so people find the pillars they didn't pick."],rules:["Onboarding and login skip Home and open the best-fit pillar; Home is one tap away in the tab bar.","Each row shows up to 4 or 5 items; See all opens the full tab."],safety:[],metric:"Taps from Home into each pillar."},
- discover:{what:"Jobs and referrals within the community. Two tabs: Find a job (openings and referral offers) and Hire talent (people looking for work). Location: Delhi, Kolkata, Mumbai, Bangalore, others, remote.",why:["Work is the first thing most people move cities for, and referrals from people from home are the shortest path in."],rules:["Posts expire after 30 days.","No contact details in posts; messages happen in-app."],safety:["A permanent reminder: never pay for a job. “Asked for money or a job fee” is a report reason."],metric:"Referral requests that get a reply; jobs filled."},
- post:{what:"Post that you're looking for work, or post a job or referral.",why:["Short forms get more posts."],rules:["Shows in the other tab, for the other side to see."],safety:["Phone numbers and emails are stripped from posts."],metric:"Posts per week."},
+ discover:{what:"Jobs within the community. Two tabs: Find a job (openings, with a Reach out button) and Hire talent, which works like selling: post a job and see your posts. Location: Delhi, Kolkata, Mumbai, Bangalore, others, remote.",why:["Work is the first thing most people move cities for, and people from home are the shortest path in."],rules:["Posts expire after 30 days.","No contact details in posts; messages happen in-app."],safety:["A permanent reminder: never pay for a job. “Asked for money or a job fee” is a report reason."],metric:"Reach-outs that get a reply; jobs filled."},
+ post:{what:"Post a job: type (full-time, part-time, freelance, internship), role, company, location, optional pay and a line about it.",why:["Like listing an item in Made in NE: a few fields and it's live."],rules:["Employers can only post jobs here.","The post appears in Find a job for everyone, and under your job posts."],safety:["Phone numbers and emails are stripped from posts; people reach out in the app."],metric:"Jobs posted per week; reach-outs per job."},
  irl:{what:"A dropdown for their city or “Events in NE”. Three forums: Café hopping, Jam nights, Match day. The city shows NE events first, then big city festivals. Events friends are going to come first.",why:["Action names say what you'll do, not a genre.","Seeing friends going removes the fear of being first."],rules:["Events in NE (in the dropdown) lists festivals back home, for planning trips."],safety:["Open events need a verified host and a public venue."],metric:"RSVPs per weekly member."},
  event:{what:"Event detail: who's going (friends first), I'm going, send to a friend.",why:["Faces before commitment."],rules:[],safety:["First-meet tip; report the event."],metric:"Detail-to-RSVP rate."},
  host:{what:"Host a café hop, jam night, match day or potluck.",why:["Small events build closer friendships."],rules:["The address goes only to accepted guests."],safety:["Anyone-nearby events need the selfie check."],metric:"Member-hosted events."},
@@ -801,16 +791,16 @@ document.addEventListener("click",e=>{
    case"locate":saveBasics();if(navigator.geolocation&&window.isSecureContext!==false){S.locating=true;render();
      navigator.geolocation.getCurrentPosition(pos=>{const c=nearestCity(pos.coords.latitude,pos.coords.longitude);S.locating=false;if(c){S.city=c;S.cityGps=true;render();toast(`Location matched: ${c}.`)}else{render();toast("You're not near one of our cities. Pick yours from the list.")}},()=>{S.locating=false;S.sheet={t:"locperm"};render()},{timeout:8000,maximumAge:600000})}else{S.sheet={t:"locperm"};render()}break;
    case"locAllow":S.sheet=null;S.locating=true;render();setTimeout(()=>{S.locating=false;S.city="Delhi";S.cityGps=true;if(S.screen==="basics")render();toast("Location matched: Delhi (simulated).")},1200);break;
+   case"selfie":S.selfie="checking";render();setTimeout(()=>{S.selfie="done";if(S.screen==="verify")render();toast("Selfie matches your photos. You're verified!")},2200);break;
    case"samplePhotos":S.photos=S.photos.map(p=>p||"sample");render();break;
-   case"verifyNext":go("saturday");break;
+   case"verifyNext":if(S.authed)back();else go("saturday");break;
    case"sat":after(()=>S.sat=v);break;
    case"time":after(()=>S.time=v);break;
    case"tog":{const l=S[b.dataset.l];const i=l.indexOf(v);i>=0?l.splice(i,1):l.push(v);render();break}
    case"set":S[b.dataset.k]=v;render();break;
    case"finish":finish();break;
    case"dTab":S.dTab=v;render();break;
-   case"post":S.postMode=v;go("post");break;
-   case"reach":after(()=>S.reached[v]=true,"Message sent. They'll reply in Messages.");break;
+      case"reach":after(()=>S.reached[v]=true,"Message sent. They'll reply in Messages.");break;
    case"forum":S.irlForum=S.irlForum===v?null:v;render();break;
    case"going":{const m=S.going[v]?"":"You're going! People going too show first in One on One.";after(()=>S.going[v]=!S.going[v],m);break}
    case"openEvent":S.event=v;go("event");break;
@@ -871,11 +861,9 @@ document.addEventListener("submit",e=>{const f=e.target.dataset.f;if(!f)return;e
     if(age<18){er.textContent="NE Circle is for people 18 and over.";return}
     if(!S.gender){er.textContent="Choose a gender option.";return}
     go("verify")}
-  if(f==="post"){const strip=s=>String(s).replace(/[^\s@]+@[^\s@]+\.[^\s@]+/g,"").replace(/\+?\d[\d\s-]{8,}\d/g,"").trim();
-    if(S.postMode==="find"){S.mySeek.unshift({id:"m"+Date.now(),mine:true,role:strip(d.get("pr")),exp:strip(d.get("px"))||"Open to roles",loc:String(d.get("pl")),note:strip(d.get("pn"))});S.dTab="hire"}
-    else{S.myJobs.unshift({id:"m"+Date.now(),mine:true,kind:S.postKind||"Hiring",role:strip(d.get("pr")),org:strip(d.get("po"))||"",loc:String(d.get("pl")),by:"You",note:strip(d.get("pn"))});S.dTab="find"}
-    S.hist.pop();S.screen="discover";render();setTimeout(()=>toast("Posted!"),20)}
-  if(f==="apply"){S.applied[S.sheet.p]=true;S.sheet=null;render();setTimeout(()=>toast("Sent! They'll reply in Messages."),20)}
+  if(f==="post"){const strip=x=>String(x).replace(/[^\s@]+@[^\s@]+\.[^\s@]+/g,"").replace(/\+?\d[\d\s-]{8,}\d/g,"").trim();
+    S.myJobs.unshift({id:"m"+Date.now(),mine:true,type:S.postType,role:strip(d.get("pr")),org:strip(d.get("po")),loc:String(d.get("pl")),pay:strip(d.get("pp")),by:"You",note:strip(d.get("pn"))});
+    S.dTab="hire";S.hist.pop();S.screen="discover";render();setTimeout(()=>toast("Job posted! It's live in Find a job."),20)}
   if(f==="host"){if(S.hostVis==="Anyone nearby"&&!verified()){toast("Open events need the selfie check. Pick My communities, or verify first.");return}
     const w=String(d.get("hw")),dt=w?new Date(w):null,when=dt&&!isNaN(dt)?dt.toLocaleString("en-IN",{weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"Date TBC";
     const fk={"Café hopping":"cafe","Jam night":"jam","Match day":"match","Potluck":"cafe"}[S.hostKind];
