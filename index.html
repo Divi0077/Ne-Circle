@@ -809,7 +809,8 @@ function back(){S.screen=S.hist.pop()||(S.authed?"home":"landing");S.sheet=null;
 function toast(m){const t=phone.querySelector("#toast");if(!t||!m)return;t.textContent=m;t.classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("on"),2800)}
 const after=(fn,m)=>{fn();render();if(m)setTimeout(()=>toast(m),20)};
 function saveBasics(){const g=id=>phone.querySelector("#"+id);if(!g("nm"))return;S.name=g("nm").value;S.from=g("fr").value;S.city=g("ci").value;S.dob=g("dob").value;S.gender=g("gd").value;const wo=phone.querySelector("input[name=wo]");S.womenOnly=!!(wo&&wo.checked&&S.gender==="Woman")}
-const validPhone=v=>/^[6-9]\d{9}$/.test(String(v).replace(/\D/g,"").replace(/^91(?=\d{10}$)/,""));
+/* Prototype: any 10 digits work. The real app should only accept Indian mobiles (6–9 first digit) and verify by OTP. */
+const validPhone=v=>/^\d{10}$/.test(String(v).replace(/\D/g,"").replace(/^91(?=\d{10}$)/,""));
 function finish(){S.authed=true;S.top=topPillar();S.hist=[];const k=S.top;go(PILL[k].tab,false);setTimeout(()=>toast(`Welcome, ${myName()}! We think you'll like ${PILL[k].name}, so we started you here.`),20)}
 
 document.addEventListener("click",e=>{
